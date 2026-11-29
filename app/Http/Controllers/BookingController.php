@@ -9,6 +9,7 @@ use App\Models\Pembayaran;
 use App\Models\Perawatan;
 use App\Models\Promo;
 use App\Models\Reservasi;
+use App\Console\Commands\BatalkanBookingKedaluwarsa;
 use App\Services\PelangganAkun;
 use App\Services\PenjadwalanReservasi;
 use Carbon\Carbon;
@@ -71,6 +72,8 @@ class BookingController extends Controller
     /** GET /booking-saya : booking terdekat yang masih berjalan (wajib login) */
     public function saya()
     {
+        $this->sinkronBookingKedaluwarsa();
+
         $booking = $this->queryMilikSaya()
             ->with(['perawatans.kategori', 'pegawai', 'pembayaran', 'pelanggan'])
             ->whereIn('status', ['Menunggu', 'Dikonfirmasi'])
@@ -94,6 +97,8 @@ class BookingController extends Controller
     /** GET /daftar-booking?status=... (wajib login) */
     public function daftar(Request $request)
     {
+        $this->sinkronBookingKedaluwarsa();
+
         $status = $request->query('status');
 
         $query = $this->queryMilikSaya()->with(['perawatans', 'pembayaran']);
@@ -147,6 +152,8 @@ class BookingController extends Controller
      */
     public function lacakForm(Request $request)
     {
+        $this->sinkronBookingKedaluwarsa();
+
         $booking = null;
         $kode    = trim((string) $request->input('kode'));
 
@@ -950,5 +957,18 @@ class BookingController extends Controller
         $r->setRelation('terapis', $r->pegawai);
 
         return $r;
+    }
+
+    /**
+     * Memeriksa dan membatalkan otomatis reservasi berstatus Menunggu
+     * yang telah melewati jadwal reservasi atau batas waktu pembayaran 2 jam.
+     */
+    private function sinkronBookingKedaluwarsa(): void
+    {
+        try {
+            BatalkanBookingKedaluwarsa::batalkanOtomatis();
+        } catch (\Throwable $e) {
+            Log::warning('Gagal sinkron booking kedaluwarsa on-the-fly: ' . $e->getMessage());
+        }
     }
 }

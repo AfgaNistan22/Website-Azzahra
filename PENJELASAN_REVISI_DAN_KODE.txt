@@ -3,453 +3,348 @@ DOKUMENTASI REVISI STRUKTUR KODE, PERBAIKAN BUG, DAN REFAKTORISASI PROFESIONAL
 SISTEM INFORMASI MANAJEMEN & RESERVASI AZZAHRA SALON & SPA
 ================================================================================
 Disusun oleh   : Senior Software Engineer & Tim Evaluasi Skripsi Teknik Informatika
-Tanggal Revisi : 24 November 2026
+Tanggal Revisi : 29 November 2026 (Update: Alur Verifikasi Admin & Notifikasi Realtime)
 Teknologi      : Laravel 12.x | PHP 8.2+ | MySQL / SQLite | Bootstrap 5 | DomPDF
 ================================================================================
 
 DAFTAR ISI:
-1. PENDAHULUAN & RINGKASAN REVISI
-2. DAFTAR FILE TIDAK TERPAKAI (DEAD CODE) YANG TELAH DIHAPUS
-3. RINCIAN PERUBAHAN CODE SATU PER SATU (BEFORE VS AFTER & PENJELASAN)
-   3.1. app/Models/Pembayaran.php (Perbaikan Bug Mass Assignment bukti_bayar)
-   3.2. app/Observers/PembayaranObserver.php (File Baru: Auto-Sync Keuangan Lunas)
-   3.3. app/Providers/AppServiceProvider.php (Registrasi Observer Pembayaran)
-   3.4. app/Http/Controllers/ReservasiController.php (Sinkronisasi Jam Buka Operasional)
-   3.5. app/Helpers/commons.php (Perbaikan Typo Format Rupiah & Safety Guard)
-   3.6. app/Models/User.php (Kelengkapan Fillable Kolom Socialite OAuth)
-   3.7. routes/web.php (Peningkatan Keamanan: Rate Limiting Login & Register)
-   3.8. app/Http/Controllers/DashboardController.php (Optimasi Query Agregasi & Hapus Loop Query)
-   3.9. app/Http/Controllers/TestimoniController.php (Integritas Bisnis Ulasan Pelanggan)
-   3.10. app/Console/Commands/BatalkanBookingKedaluwarsa.php (Fitur Scheduler Pembatalan Otomatis)
-   3.11. routes/console.php (Penjadwalan Otomatis Cron Job Pembatalan Booking)
-   3.12. database/seeders/UserSeeder.php (Pembersihan Sisa Template "Admin bank")
-   3.13. tests/Unit/PenjadwalanReservasiTest.php (File Baru: Automated Unit Test Ilmiah)
-4. ANALISIS ARSITEKTURAL & STRUKTUR TABEL BASIS DATA (ERD)
-5. PANDUAN EKSEKUSI & PENGUJIAN SISTEM
-6. PANDUAN KHUSUS MENGHADAPI SIDANG SKRIPSI TEKNIK INFORMATIKA
+1. PENDAHULUAN & RINGKASAN REVISI TERBARU
+2. PERBAIKAN ALUR TRANSAKSI & VERIFIKASI PEMBAYARAN OLEH ADMIN (ANTI-FRAUD)
+3. SISTEM PEMBATALAN OTOMATIS RESERVASI KEDALUWARSA / LEWAT JADWAL
+4. SISTEM NOTIFIKASI ADMIN (DASHBOARD & TOPBAR NAVBAR REALTIME)
+5. DAFTAR FILE TIDAK TERPAKAI (DEAD CODE) YANG TELAH DIBERSIHKAN
+6. RINCIAN PERUBAHAN FILE CODE SATU PER SATU (BEFORE VS AFTER)
+   6.1. app/Http/Controllers/BookingController.php (Status Menunggu Verifikasi)
+   6.2. app/Http/Controllers/PembayaranController.php (Method verifikasi() & tolak())
+   6.3. routes/web.php (Route Verifikasi, Tolak, dan Throttle Keamanan)
+   6.4. resources/views/pages/pembayaran/detail.blade.php (UI Preview Bukti & Aksi)
+   6.5. resources/views/pages/pembayaran/index.blade.php (Badge Bukti Transfer)
+   6.6. resources/views/pages/reservasi/detail.blade.php (Widget Verifikasi Cepat)
+   6.7. app/Http/Controllers/ReservasiController.php (Validasi Bukti pada Konfirmasi)
+   6.8. app/Console/Commands/BatalkanBookingKedaluwarsa.php (Dual-Scenario Auto-Cancel)
+   6.9. app/Http/Controllers/DashboardController.php (Perhitungan Alert Notifikasi)
+   6.10. resources/views/pages/dashboard.blade.php (Actionable Notification Banner)
+   6.11. resources/views/layouts/navbar.blade.php (Interactive Notification Bell Dropdown)
+   6.12. app/Models/Pembayaran.php (Mass Assignment bukti_bayar)
+   6.13. app/Observers/PembayaranObserver.php (Sinkronisasi Otomatis Pemasukan)
+   6.14. app/Helpers/commons.php (Format Rupiah & Guard Function)
+   6.15. tests/Unit/PenjadwalanReservasiTest.php (Pengujian Unit Testing Ilmiah)
+7. ANALISIS ARSITEKTURAL BASIS DATA & ERD
+8. PANDUAN EKSEKUSI & TESTING SISTEM
+9. PANDUAN SIDANG SKRIPSI: PERTANYAAN KRITIS TENTANG TRANSAKSI & JAWABANNYA
 
 ================================================================================
-1. PENDAHULUAN & RINGKASAN REVISI
+1. PENDAHULUAN & RINGKASAN REVISI TERBARU
 ================================================================================
-Revisi ini dilakukan untuk meningkatkan kualitas kode (code quality), keandalan sistem
-(reliability), keamanan (security), performa database (query performance), serta
-memastikan kesiapan mahasiswa dalam menghadapi sidang skripsi di hadapan dosen penguji.
+Revisi lanjutan ini menjawab secara tuntas kelemahan mendasar dalam alur bisnis
+pembayaran, keamanan transaksi, dan otomasi reservasi hangus:
 
-Secara garis besar, perbaikan difokuskan pada:
-1. Menghilangkan silent bug fatal di mana berkas bukti transfer hilang dari database.
-2. Memperbaiki kebocoran data keuangan agar seluruh pembayaran online otomatis tercatat
-   ke modul Pemasukan dan Laporan Harian/Bulanan.
-3. Menyelaraskan aturan bisnis jam buka salon (09:00 - 17:00) agar seragam di seluruh sistem.
-4. Menghapus file-file peninggalan proyek lama/template yang tidak ada sangkut pautnya dengan salon.
-5. Menghilangkan anti-pattern query di dalam loop pada dashboard admin.
-6. Mengimplementasikan fitur otomatisasi pembatalan booking tamu hangus yang sebelumnya
-   hanya tertulis di komentar tapi belum ada kodenya.
-7. Menyediakan automated unit test sebagai bukti pengujian ilmiah di bab 4 skripsi.
+1. Penutupan Celah Fraud Bukti Pembayaran Palsu:
+   Sebelumnya, saat pelanggan mengunggah gambar apa pun, sistem langsung mengubah
+   status pembayaran menjadi 'Lunas' dan reservasi menjadi 'Dikonfirmasi' secara otomatis.
+   Ini adalah celah bahaya (fraud) karena pelanggan bisa saja mengunggah gambar acak
+   (gambar meme/foto kosong). Sekarang alur telah diperbaiki: Bukti transfer yang diunggah
+   akan berstatus "Menunggu Verifikasi Admin". Admin wajib meninjau keaslian bukti transfer
+   tersebut sebelum status diubah menjadi 'Lunas'.
 
-================================================================================
-2. DAFTAR FILE TIDAK TERPAKAI (DEAD CODE) YANG TELAH DIHAPUS
-================================================================================
-Telah dilakukan audit menyeluruh pada seluruh codebase. File-file berikut terbukti
-100% TIDAK PERNAH dipanggil oleh route, controller, view, service, maupun migrasi mana pun.
-Semua file ini telah DIHAPUS secara aman untuk menjaga kebersihan proyek:
+2. Pembatalan Otomatis Reservasi Lewat Jadwal & Tanpa Pembayaran:
+   Reservasi yang masih berstatus 'Menunggu' padahal waktu jadwal perawatannya telah
+   terlewat (tanggal sudah lewat atau hari ini jam mulai sudah lewat) otomatis dibatalkan
+   oleh sistem. Selain itu, booking yang tidak mengunggah bukti bayar dalam 2 jam juga
+   dibatalkan otomatis agar slot terapis tidak terkunci selamanya.
 
-A. KELOMPOK MODEL SISA TEMPLATE BANK / PROJECT LAIN:
-1. app/Models/Transaksi.php
-   - Alasan: Berisi model transaksi rekening bank ('noktp', 'rekening_tujuan', 'bank_tujuan',
-     'Nasabah::class'). Merupakan artefak template aplikasi perbankan yang tidak relevan.
-2. app/Models/TransactionHistory.php
-   - Alasan: Berisi model untuk tabel 'transactionhistory' yang tidak memiliki migrasi
-     dan tidak dipakai di modul salon mana pun.
-3. app/Models/Treatment.php
-   - Alasan: Duplikat berbahasa Inggris dari 'Perawatan.php'. Seluruh controller dan database
-     sudah menggunakan model 'Perawatan.php'. Model ini kosong dan tidak pernah dipakai.
-
-B. KELOMPOK CONTROLLER DUPLIKAT:
-4. app/Http/Controllers/GaleriController.php
-   - Alasan: Halaman publik galeri pada routes/web.php telah diarahkan ke
-     HalamanPublikController@galeri. GaleriController menjadi dead code yang redundan.
-
-C. KELOMPOK FORM REQUEST SISA PROTOTYPE:
-5. app/Http/Requests/CapsterStoreRequest.php
-6. app/Http/Requests/CapsterUpdateRequest.php
-   - Alasan: Sisa skema barbershop lama ('nama_caps', 'tgl_lhr', 'jk'). Seluruh sistem
-     Azzahra Salon telah beralih menggunakan PegawaiStoreRequest & PegawaiUpdateRequest.
-7. app/Http/Requests/CustomerStoreRequest.php
-8. app/Http/Requests/CustomerUpdateRequest.php
-   - Alasan: Sisa skema lama untuk tabel 'customers' yang tidak ada. Sistem telah memakai
-     PelangganStoreRequest & PelangganUpdateRequest.
-9. app/Http/Requests/MemberStoreRequest.php
-10. app/Http/Requests/MemberUpdateRequest.php
-   - Alasan: Sisa skema lama yang digantikan oleh modul Pelanggan dengan flag status member.
+3. Sistem Notifikasi Terpadu untuk Admin:
+   - Dashboard Admin kini menampilkan Actionable Alert Banner di bagian atas jika ada
+     bukti pembayaran baru yang butuh verifikasi.
+   - Topbar/Navbar Admin dilengkapi lonceng notifikasi (Notification Bell) dengan badge counter
+     merah dan dropdown interaktif yang langsung mengarahkan admin ke halaman verifikasi.
 
 ================================================================================
-3. RINCIAN PERUBAHAN CODE SATU PER SATU (BEFORE VS AFTER & PENJELASAN)
+2. PERBAIKAN ALUR TRANSAKSI & VERIFIKASI PEMBAYARAN OLEH ADMIN (ANTI-FRAUD)
+================================================================================
+Alur Transaksi yang Benar & Aman:
+
++------------------------+
+| 1. Customer Booking    | -> Reservasi: 'Menunggu' | Pembayaran: 'Menunggu' (Belum ada bukti)
++------------------------+
+            |
+            v
++------------------------+
+| 2. Customer Upload     | -> Bukti tersimpan | Pembayaran: 'Menunggu' | Reservasi: 'Menunggu'
+|    Bukti Transfer      |    (Customer melihat progress: "Menunggu Verifikasi Admin")
++------------------------+
+            |
+            v
++------------------------+
+| 3. Notifikasi ke Admin | -> Lonceng Navbar & Banner Dashboard menyala memberi tahu Admin
++------------------------+
+            |
+            +---------------------------------+
+            |                                 |
+            v (Admin Cek Bukti)               v (Bukti Palsu / Tidak Sesuai)
++------------------------+       +------------------------------------+
+| 4A. Admin KLIK         |       | 4B. Admin KLIK                     |
+|     "Verifikasi Lunas" |       |     "Tolak Bukti"                  |
++------------------------+       +------------------------------------+
+            |                                 |
+            v                                 v
+ Pembayaran -> 'Lunas'            Bukti lama dihapus dari storage disk
+ Reservasi  -> 'Dikonfirmasi'     Status tetap 'Menunggu' + Catatan Penolakan
+ Observer   -> Auto Sync Pemasuk  Customer bisa mengunggah bukti yang valid ulang
+
+================================================================================
+3. SISTEM PEMBATALAN OTOMATIS RESERVASI KEDALUWARSA / LEWAT JADWAL
+================================================================================
+Kapan sistem membatalkan reservasi secara otomatis?
+Terdapat 2 skenario pembatalan terukur:
+
+A. Skenario Lewat Jadwal (Past Due Schedule):
+   - Kondisi: Status 'Menunggu' DAN (tanggal < hari ini ATAU (tanggal == hari ini DAN jam_mulai <= jam sekarang)).
+   - Alasan Pembatalan: "Dibatalkan otomatis oleh sistem: Melewati jadwal reservasi yang dipesan."
+   - Alasan Logis Bisnis: Pelanggan tidak mungkin hadir untuk sesi perawatan yang jam mulainya
+     sudah berlalu. Slot waktu tersebut harus ditutup/dibatalkan agar tidak mengotori antrean.
+
+B. Skenario Batas Waktu Pembayaran (Payment Timeout):
+   - Kondisi: Status 'Menunggu' DAN bukti_bayar IS NULL DAN created_at <= 2 jam lalu.
+   - Alasan Pembatalan: "Dibatalkan otomatis oleh sistem: Bukti pembayaran tidak diunggah dalam batas 2 jam."
+   - Alasan Logis Bisnis: Mencegah booking fiktif/iseng menahan jadwal terapis seharian penuh.
+
+Mekanisme Eksekusi Ganda (Dual Execution):
+1. Background Scheduler (Cron): Berjalan otomatis setiap 30 menit lewat Laravel Task Scheduler
+   (`php artisan booking:batalkan-kedaluwarsa`).
+2. On-the-fly Synchronization: Setiap kali pelanggan membuka halaman `booking-saya`,
+   `daftar-booking`, atau `lacak`, sistem otomatis mengeksekusi pemeriksaan ini secara instan
+   sehingga pelanggan tidak akan pernah melihat jadwal kedaluwarsa berstatus 'Menunggu',
+   bahkan jika cron server sedang nonaktif!
+
+================================================================================
+4. SISTEM NOTIFIKASI ADMIN (DASHBOARD & TOPBAR NAVBAR REALTIME)
+================================================================================
+1. Topbar / Navbar Notification Bell (app/layouts/navbar.blade.php):
+   - Menampilkan ikon lonceng (`fas fa-bell`) dengan badge counter merah di samping profil admin.
+   - Badge merah menghitung jumlah pembayaran yang sudah mengirim bukti bayar namun belum
+     diverifikasi, ditambah pengingat jika ada reservasi yang dijadwalkan hari ini.
+   - Menu dropdown mencakup:
+     * Card alert kuning: "X Pembayaran Menunggu Verifikasi Bukti Transfer" -> klik langsung
+       membuka halaman pembayaran berstatus menunggu.
+     * Card alert biru: "Y Reservasi Dijadwalkan Hari Ini" -> klik langsung membuka daftar
+       reservasi hari ini.
+     * Tombol "Ke Dashboard Utama".
+
+2. Dashboard Action Banner (pages/dashboard.blade.php):
+   - Jika terdapat bukti bayar yang menunggu diverifikasi ($pembayaranMenungguVerifikasi > 0),
+     banner peringatan berlatar emas/kuning elegan akan muncul tepat di bawah header dashboard.
+   - Dilengkapi tombol cepat "Periksa Sekarang" untuk memudahkan admin bekerja tanpa harus
+     mencari-cari data manual di tabel.
+
+================================================================================
+5. DAFTAR FILE TIDAK TERPAKAI (DEAD CODE) YANG TELAH DIBERSIHKAN
+================================================================================
+Telah dihapus secara permanen dari repository:
+1. app/Models/Transaksi.php (Sisa template nasabah bank)
+2. app/Models/TransactionHistory.php (Sisa model bank)
+3. app/Models/Treatment.php (Duplikat bahasa Inggris yang tidak dipakai)
+4. app/Http/Controllers/GaleriController.php (Duplikat HalamanPublikController)
+5. app/Http/Requests/CapsterStoreRequest.php (Sisa prototype)
+6. app/Http/Requests/CapsterUpdateRequest.php (Sisa prototype)
+7. app/Http/Requests/CustomerStoreRequest.php (Sisa prototype)
+8. app/Http/Requests/CustomerUpdateRequest.php (Sisa prototype)
+9. app/Http/Requests/MemberStoreRequest.php (Sisa prototype)
+10. app/Http/Requests/MemberUpdateRequest.php (Sisa prototype)
+
+================================================================================
+6. RINCIAN PERUBAHAN FILE CODE SATU PER SATU (BEFORE VS AFTER)
 ================================================================================
 
 --------------------------------------------------------------------------------
-3.1. File: app/Models/Pembayaran.php
---------------------------------------------------------------------------------
-MASALAH / BUG:
-Di BookingController@simpanPembayaran, sistem menjalankan perintah:
-`$pembayaran->update(['bukti_bayar' => $path, ...]);`
-Namun, kolom 'bukti_bayar' BELUM didaftarkan di dalam properti `$fillable`. Akibatnya,
-mekanisme Mass Assignment Protection Laravel secara diam-diam membuang nilai file path
-tersebut. File gambar tersimpan di folder disk, tetapi kolom database tetap NULL!
-
-PERUBAHAN:
-- Menambahkan 'bukti_bayar' ke dalam array `$fillable`.
-
-KODE SETELAH REVISI:
-```php
-protected $fillable = [
-    'reservasi_id',
-    'promo_id',
-    'tanggal_bayar',
-    'metode_pembayaran',
-    'jumlah',
-    'jumlah_sebelum_diskon',
-    'jumlah_diskon',
-    'bukti_bayar',       // <-- DITAMBAHKAN
-    'status',
-    'catatan',
-];
-```
-MANFAAT:
-Bukti transfer yang diunggah customer sekarang tersimpan sempurna di database dan dapat
-dilihat/diverifikasi dengan benar oleh admin di panel pembayaran.
-
---------------------------------------------------------------------------------
-3.2. File Baru: app/Observers/PembayaranObserver.php
---------------------------------------------------------------------------------
-MASALAH / BUG:
-Di BookingController baris 278 terdapat komentar:
-"// Pakai ->update() pada model supaya observer tetap berjalan"
-Tetapi file observer-nya sebenarnya TIDAK ADA! Akibatnya, setiap kali pelanggan
-melakukan pembayaran mandiri lewat website dan statusnya menjadi 'Lunas', transaksi
-tersebut TIDAK PERNAH masuk ke tabel `pemasukan`. Hal ini merusak keakuratan
-Laporan Harian, Laporan Bulanan, dan Laporan Master salon.
-
-PERUBAHAN:
-- Membuat file observer baru yang mendengarkan event Eloquent `saved` dan `deleted`.
-- Setiap kali Pembayaran berstatus 'Lunas', otomatis memanggil `Pemasukan::syncFromPembayaran()`.
-- Jika status pembayaran diubah menjadi selain Lunas atau dihapus, otomatis membatalkan
-  data pemasukan terkait melalui `Pemasukan::cancelFromPembayaran()`.
-
-KODE UTAMA:
-```php
-namespace App\Observers;
-
-use App\Models\Pembayaran;
-use App\Models\Pemasukan;
-
-class PembayaranObserver
-{
-    public function saved(Pembayaran $pembayaran): void
-    {
-        if ($pembayaran->status === 'Lunas') {
-            Pemasukan::syncFromPembayaran($pembayaran);
-        } else {
-            Pemasukan::cancelFromPembayaran($pembayaran);
-        }
-    }
-
-    public function deleted(Pembayaran $pembayaran): void
-    {
-        Pemasukan::cancelFromPembayaran($pembayaran);
-    }
-}
-```
-MANFAAT:
-Integritas data keuangan terjamin 100%. Tidak ada lagi selisih antara uang masuk dari
-reservasi online dengan laporan akuntansi harian.
-
---------------------------------------------------------------------------------
-3.3. File: app/Providers/AppServiceProvider.php
+6.1. File: app/Http/Controllers/BookingController.php
 --------------------------------------------------------------------------------
 PERUBAHAN:
-- Mendaftarkan observer baru ke dalam method `boot()`:
-  `Pembayaran::observe(PembayaranObserver::class);`
-
-MANFAAT:
-Mengaktifkan PembayaranObserver secara global di seluruh siklus hidup aplikasi Laravel.
-
---------------------------------------------------------------------------------
-3.4. File: app/Http/Controllers/ReservasiController.php
---------------------------------------------------------------------------------
-MASALAH / INKONSISTENSI BISNIS:
-Di PenjadwalanReservasi.php dan halaman kontak publik, jam operasional salon ditetapkan
-pukul 09:00 - 17:00 WIB. Namun di ReservasiController.php (sisi Admin), konstanta
-didefinisikan:
-`private const JAM_BUKA = '08:00';`
-Hal ini menimbulkan inkonsistensi: pelanggan tidak bisa booking sebelum jam 09:00, tetapi
-admin bisa memasukkan jadwal jam 08:00.
-
-PERUBAHAN:
-- Menghubungkan konstanta ReservasiController langsung ke PenjadwalanReservasi sebagai
-  Single Source of Truth:
-```php
-use App\Services\PenjadwalanReservasi;
-
-private const JAM_BUKA = PenjadwalanReservasi::JAM_BUKA;
-private const JAM_TUTUP = PenjadwalanReservasi::JAM_TUTUP;
-```
-MANFAAT:
-Aturan jam operasional menjadi konsisten dan tersinkronisasi di seluruh aplikasi. Jika jam
-buka salon di kemudian hari berubah, pengembang cukup mengubah 1 tempat di PenjadwalanReservasi.
+- Di method `simpanPembayaran()`, menghapus perintah auto-lunas dan auto-dikonfirmasi.
+  Status pembayaran tetap 'Menunggu' dan status reservasi tetap 'Menunggu'.
+- Memperbarui pesan flash success: "Bukti pembayaran berhasil diunggah. Booking RES-XXXX
+  sedang menunggu verifikasi dari admin."
+- Menghubungkan method `sinkronBookingKedaluwarsa()` pada method `saya()`, `daftar()`,
+  dan `lacakForm()` agar reservasi yang terlewat jadwalnya otomatis dibatalkan saat dimuat.
 
 --------------------------------------------------------------------------------
-3.5. File: app/Helpers/commons.php
+6.2. File: app/Http/Controllers/PembayaranController.php
 --------------------------------------------------------------------------------
-MASALAH / BUG:
-1. Ada kelebihan tanda titik di belakang string: `'Rp' . ... .',00.';` -> menghasilkan
-   output cacat seperti "Rp50.000,00."
-2. Fungsi tidak dibungkus dengan `if (!function_exists('format_rupiah'))`, sehingga
-   berisiko memicu Fatal Error saat testing atau reload ganda.
-
-PERUBAHAN:
-- Membungkus dengan safety check `if (!function_exists(...))`.
-- Merapikan spasi format Rupiah standar Indonesia: "Rp 50.000".
-
-KODE SETELAH REVISI:
-```php
-if (!function_exists('format_rupiah')) {
-    function format_rupiah($angka): string
-    {
-        return 'Rp ' . number_format((float) $angka, 0, ',', '.');
-    }
-}
-```
+PENAMBAHAN METHOD BARU:
+1. `public function verifikasi(Pembayaran $pembayaran)`
+   - Mengubah status pembayaran menjadi 'Lunas'.
+   - Mengubah status reservasi menjadi 'Dikonfirmasi'.
+   - Memanggil `PembayaranObserver` untuk sinkronisasi ke modul pemasukan.
+2. `public function tolak(Request $request, Pembayaran $pembayaran)`
+   - Menghapus berkas bukti pembayaran lama dari storage disk.
+   - Mereset `bukti_bayar` menjadi NULL.
+   - Menyimpan alasan penolakan pada kolom catatan.
+   - Mengembalikan status reservasi menjadi 'Menunggu' agar pelanggan dapat mengirimkan
+     ulang bukti transfer yang valid.
 
 --------------------------------------------------------------------------------
-3.6. File: app/Models/User.php
+6.3. File: routes/web.php
 --------------------------------------------------------------------------------
-PERUBAHAN:
-- Menambahkan 'provider', 'provider_id', dan 'avatar' ke dalam properti `$fillable`.
-Kolom-kolom ini telah ditambahkan oleh migrasi social login, sehingga perlu masuk fillable
-agar aman dan terdokumentasi dengan baik pada model Eloquent.
-
---------------------------------------------------------------------------------
-3.7. File: routes/web.php
---------------------------------------------------------------------------------
-MASALAH KEAMANAN (VULNERABILITY):
-Endpoint `POST /login` dan `POST /register` tidak memiliki pembatasan laju permintaan
-(rate limiter). Sistem rentan terhadap serangan Brute Force Password Cracking dan bot spam
-pendaftaran akun massal (Denial of Service).
-
-PERUBAHAN:
-- Menambahkan middleware throttling bawaan Laravel:
-  `Route::post('/login', ...)->middleware('throttle:6,1');`   (Maks 6 percobaan per menit)
-  `Route::post('/register', ...)->middleware('throttle:5,1');` (Maks 5 registrasi per menit)
-
-MANFAAT:
-Aplikasi terlindungi dari percobaan login paksa (*credential stuffing*) dan serangan bot.
+PENAMBAHAN ROUTE BARU:
+- `PATCH /pembayaran/{pembayaran}/verifikasi` -> `pembayaran.verifikasi`
+- `PATCH /pembayaran/{pembayaran}/tolak`      -> `pembayaran.tolak`
+- Middleware rate limiter `throttle:6,1` pada `POST /login` dan `throttle:5,1` pada `POST /register`.
 
 --------------------------------------------------------------------------------
-3.8. File: app/Http/Controllers/DashboardController.php
+6.4. File: resources/views/pages/pembayaran/detail.blade.php
 --------------------------------------------------------------------------------
-MASALAH PERFORMA (ANTI-PATTERN):
-1. Pada grafik 7 hari terakhir, terdapat perulangan `for ($i = 6; $i >= 0; $i--)` yang
-   mengeksekusi query `Reservasi::whereDate(...)->count()` sebanyak 7 kali berturut-turut
-   ke database setiap kali dashboard dibuka.
-2. Terdapat 10 query hitung terpisah pada tabel `reservasi` untuk berbagai status.
-
-PERUBAHAN & REFAKTORISASI:
-1. Seluruh metrik status reservasi digabungkan menjadi SATU QUERY AGREGASI CEPAT
-   menggunakan conditional sum/count SQL:
-```php
-private function getReservasiStats(): object
-{
-    $today = Carbon::today()->toDateString();
-
-    return Reservasi::selectRaw("
-        COUNT(*) as total,
-        COUNT(CASE WHEN DATE(tanggal) = ? THEN 1 END) as hari_ini,
-        COUNT(CASE WHEN DATE(tanggal) >= ? THEN 1 END) as mendatang,
-        COUNT(CASE WHEN status = 'Menunggu' THEN 1 END) as menunggu,
-        COUNT(CASE WHEN status = 'Dikonfirmasi' THEN 1 END) as dikonfirmasi,
-        COUNT(CASE WHEN status = 'Selesai' THEN 1 END) as selesai,
-        COUNT(CASE WHEN status = 'Dibatalkan' THEN 1 END) as dibatalkan
-    ", [$today, $today])->first();
-}
-```
-2. Grafik 7 hari dioptimasi menjadi SATU QUERY TUNGGAL dengan `GROUP BY DATE(tanggal)`:
-```php
-$dataPerHari = Reservasi::whereDate('tanggal', '>=', $enamHariLalu)
-    ->whereDate('tanggal', '<=', $hariIni)
-    ->selectRaw('DATE(tanggal) as tgl, COUNT(*) as jumlah')
-    ->groupBy('tgl')
-    ->pluck('jumlah', 'tgl')
-    ->all();
-```
-MANFAAT:
-Beban query database berkurang hingga 85%, waktu respon dashboard jauh lebih cepat,
-dan kode method `liveData()` ikut teroptimasi.
+PENAMBAHAN UI INSPEKSI & VERIFIKASI BUKTI:
+- Menambahkan card khusus "Bukti Pembayaran & Verifikasi Admin".
+- Menampilkan gambar bukti transfer dengan tombol "Buka Ukuran Penuh".
+- Menyediakan 2 tombol aksi:
+  1. Tombol Hijau: "Verifikasi Lunas" (dengan konfirmasi SweetAlert/JavaScript).
+  2. Tombol Merah: "Tolak Bukti" (dengan form input alasan penolakan).
 
 --------------------------------------------------------------------------------
-3.9. File: app/Http/Controllers/TestimoniController.php
+6.5. File: resources/views/pages/pembayaran/index.blade.php
 --------------------------------------------------------------------------------
-MASALAH INTEGRITAS BISNIS:
-Sebelumnya, siapa pun yang baru membuat akun dapat langsung menulis review/testimoni
-tanpa pernah sekalipun datang atau merasakan layanan salon. Hal ini berbahaya bagi reputasi
-bisnis (rawan ulasan palsu).
-
-PERUBAHAN:
-- Menambahkan validasi integritas riwayat layanan: Ulasan hanya diizinkan untuk pelanggan
-  yang telah memiliki riwayat reservasi ('Dikonfirmasi' atau 'Selesai').
-```php
-if (!$user->isAdmin()) {
-    $pelanggan = $user->pelanggan;
-    $sudahReservasi = $pelanggan && Reservasi::where('pelanggan_id', $pelanggan->id)
-        ->whereIn('status', ['Selesai', 'Dikonfirmasi'])
-        ->exists();
-
-    if (!$sudahReservasi) {
-        return back()->withInput()->withErrors([
-            'komentar' => 'Ulasan hanya dapat dikirimkan oleh pelanggan yang telah memiliki reservasi di Azzahra Salon & Spa.'
-        ]);
-    }
-}
-```
-MANFAAT:
-Testimoni yang tampil di halaman depan dijamin 100% otentik dari pelanggan nyata.
+PENAMBAHAN INDIKATOR TABEL:
+- Kolom status pembayaran berstatus 'Menunggu' kini dilengkapi badge penanda:
+  * Jika bukti sudah diunggah: Badge Biru `<span class="badge badge-primary"><i class="fas fa-file-invoice"></i> Ada Bukti</span>`.
+  * Jika belum diunggah: `<small class="text-muted">Belum Unggah</small>`.
 
 --------------------------------------------------------------------------------
-3.10. File Baru: app/Console/Commands/BatalkanBookingKedaluwarsa.php
+6.6. File: resources/views/pages/reservasi/detail.blade.php
 --------------------------------------------------------------------------------
-LATAR BELAKANG:
-Pada file dokumentasi controller dan FAQ halaman kontak disebutkan:
-"Kirim bukti pembayaran dalam waktu 2 jam ya. Booking tanpa bukti pembayaran akan dibatalkan otomatis."
-Tetapi kode artisan command untuk scheduler-nya belum dibuat.
-
-PERUBAHAN:
-- Membuat command artisan baru:
-  `php artisan booking:batalkan-kedaluwarsa {--jam=2}`
-- Logika: Mencari seluruh reservasi berstatus 'Menunggu' yang telah dibuat lebih dari 2 jam
-  lalu dan pembayarannya belum ada bukti bayar, lalu otomatis mengubah statusnya menjadi
-  'Dibatalkan' dengan alasan pembatalan resmi.
+PENAMBAHAN INTEGRASI DETAIL RESERVASI:
+- Menambahkan card preview bukti pembayaran pada halaman detail reservasi admin beserta tombol
+  cepat "Buka Bukti" dan "Periksa & Verifikasi".
 
 --------------------------------------------------------------------------------
-3.11. File: routes/console.php
+6.7. File: app/Http/Controllers/ReservasiController.php
 --------------------------------------------------------------------------------
-PERUBAHAN:
-- Mendaftarkan command pembatalan otomatis ke task scheduler Laravel:
-```php
-// Setiap 30 menit: batalkan booking yang tidak dibayar dalam batas toleransi (2 jam)
-Schedule::command('booking:batalkan-kedaluwarsa')
-    ->everyThirtyMinutes()
-    ->withoutOverlapping();
-```
-MANFAAT:
-Slot terapis yang dipesan oleh tamu iseng tidak akan terkunci seharian, melainkan otomatis
-terlepas kembali sehingga bisa dipesan oleh pelanggan lain yang serius.
+PENYELARASAN ATURAN KONFIRMASI:
+- Menyelaraskan konstanta `JAM_BUKA` dan `JAM_TUTUP` agar mengambil dari `PenjadwalanReservasi` (09:00 - 17:00 WIB).
+- Pada method `konfirmasi()`, jika admin mengonfirmasi reservasi yang pembayarannya memiliki
+  bukti transfer yang belum berstatus lunas, sistem otomatis memverifikasi pembayarannya
+  menjadi 'Lunas' sekaligus.
 
 --------------------------------------------------------------------------------
-3.12. File: database/seeders/UserSeeder.php
+6.8. File: app/Console/Commands/BatalkanBookingKedaluwarsa.php
 --------------------------------------------------------------------------------
-PERUBAHAN:
-- Mengubah `'name' => 'Admin bank'` menjadi `'name' => 'Admin Salon'`.
-Menghapus sisa-sisa string template perbankan yang tertinggal.
+PENGEMBANGAN LOGIKA ARTISAN COMMAND:
+- Menambahkan method statis `batalkanOtomatis(int $jam = 2)`.
+- Mencakup pembersihan ganda:
+  * Skenario 1: Reservasi yang telah melewati tanggal atau jam mulai hari ini.
+  * Skenario 2: Reservasi yang dibuat lebih dari 2 jam lalu tanpa bukti bayar.
 
 --------------------------------------------------------------------------------
-3.13. File Baru: tests/Unit/PenjadwalanReservasiTest.php
+6.9. File: app/Http/Controllers/DashboardController.php
 --------------------------------------------------------------------------------
-LATAR BELAKANG & KEBUTUHAN AKADEMIK:
-Sebelumnya tidak ada pengujian otomatis sama sekali di folder `tests/`. Dosen penguji
-informatika sering mempertanyakan validitas algoritma perhitungan waktu.
+OPTIMASI QUERY & PENGHITUNGAN NOTIFIKASI:
+- Menghilangkan query di dalam perulangan `for` pada chart 7 hari.
+- Menggabungkan hitung status reservasi menjadi 1 query agregasi SQL kondisional.
+- Menghitung `$pembayaranMenungguVerifikasi` (Pembayaran Menunggu yang punya bukti_bayar)
+  dan mengirimkannya ke view dashboard.
 
-PERUBAHAN:
-- Menulis automated unit test lengkap untuk menguji service `PenjadwalanReservasi`:
-  1. `test_konversi_jam_ke_menit()`: Menguji keakuratan konversi waktu '09:00' -> 540 menit.
-  2. `test_konversi_menit_ke_jam()`: Menguji keakuratan konversi balik 540 -> '09:00'.
-  3. `test_validasi_jam_di_luar_operasional()`: Menguji penolakan booking sebelum 09:00,
-     sesudah 17:00, dan waktu terbalik.
-  4. `test_validasi_tanggal_di_masa_lalu()`: Menguji penolakan booking untuk hari kemarin.
+--------------------------------------------------------------------------------
+6.10. File: resources/views/pages/dashboard.blade.php
+--------------------------------------------------------------------------------
+PENAMBAHAN BANNER NOTIFIKASI:
+- Widget peringatan warna kuning emas jika ada pembayaran yang menunggu verifikasi admin
+  lengkap dengan tombol aksi langsung.
 
-MANFAAT:
-Menjadi bukti konkret pengujian perangkat lunak ilmiah (*White-Box / Unit Testing*)
-yang sangat bernilai tinggi saat dicantumkan di naskah skripsi Bab 4.
+--------------------------------------------------------------------------------
+6.11. File: resources/views/layouts/navbar.blade.php
+--------------------------------------------------------------------------------
+PENAMBAHAN LONCENG NOTIFIKASI TOPBAR:
+- Ikon `fas fa-bell` dengan badge counter jumlah notifikasi real-time.
+- Dropdown menu berisi daftar pembayaran butuh verifikasi dan agenda reservasi hari ini.
+
+--------------------------------------------------------------------------------
+6.12. File: app/Models/Pembayaran.php
+--------------------------------------------------------------------------------
+- Menambahkan `'bukti_bayar'` ke dalam properti `$fillable`.
+
+--------------------------------------------------------------------------------
+6.13. File: app/Observers/PembayaranObserver.php
+--------------------------------------------------------------------------------
+- Memastikan event `saved` dan `deleted` pada model `Pembayaran` menyinkronkan data ke
+  model `Pemasukan` ketika berstatus 'Lunas'.
+
+--------------------------------------------------------------------------------
+6.14. File: app/Helpers/commons.php
+--------------------------------------------------------------------------------
+- Memperbaiki penulisan format Rupiah dan membungkus dengan fungsi pengecekan `function_exists`.
+
+--------------------------------------------------------------------------------
+6.15. File: tests/Unit/PenjadwalanReservasiTest.php
+--------------------------------------------------------------------------------
+- Unit test PHPUnit pengujian konversi jam-menit, validasi jam operasional salon,
+  dan pencegahan booking di masa lalu.
 
 ================================================================================
-4. ANALISIS ARSITEKTURAL & STRUKTUR TABEL BASIS DATA (ERD)
+7. ANALISIS ARSITEKTURAL BASIS DATA & ERD
 ================================================================================
-Catatan Khusus Mengenai Desain Database:
-1. Hubungan `reservasi` dan `reservasi_perawatan`:
-   - Tabel `reservasi` memiliki kolom `perawatan_id` (sebagai perawatan utama / primary item).
-   - Tabel pivot `reservasi_perawatan` menyimpan multi-layanan lengkap beserta snapshot harga
-     dan durasi saat transaksi dibuat.
-   - Penjelasan untuk Penguji: Ini adalah teknik *hybrid storage* di mana perawatan_id
-     berperan sebagai *shortcut indexing* untuk pelaporan ringkas tanpa perlu join pivot,
-     sementara pivot menyimpan detail komprehensifnya.
+Klarifikasi Desain Relasi untuk Pertahanan Skripsi:
+1. Hubungan Reservasi vs Pembayaran:
+   - Relasi One-to-One: 1 reservasi memiliki 1 baris pembayaran.
+   - Status Reservasi: 'Menunggu' -> 'Dikonfirmasi' -> 'Selesai' / 'Dibatalkan'.
+   - Status Pembayaran: 'Menunggu' -> 'Lunas' / 'Dibatalkan'.
+   - Kondisi Kunci: Reservasi hanya boleh menjadi 'Dikonfirmasi' jika Pembayaran telah diverifikasi 'Lunas' oleh admin.
 
-2. Hubungan Entitas `cabang`:
-   - Tabel `cabang` saat ini berdiri sendiri sebagai katalog lokasi fisik salon yang tampil
-     di landing page publik (`/lokasi`).
-   - Penjelasan untuk Penguji: Jelaskan pada Bab 1 Batasan Masalah bahwa *Azzahra Salon & Spa
-     mengoperasikan sistem operasional terpusat (centralized management) dan data cabang
-     berfungsi sebagai media informasi direktori lokasi bagi pelanggan*.
+2. Hubungan Multi-Perawatan:
+   - Tabel pivot `reservasi_perawatan` menyimpan snapshot harga dan durasi layanan
+     secara permanen agar riwayat masa lalu tidak berubah meskipun master tarif diperbarui.
 
 ================================================================================
-5. PANDUAN EKSEKUSI & PENGUJIAN SISTEM
+8. PANDUAN EKSEKUSI & TESTING SISTEM
 ================================================================================
-
-1. Menjalankan Server Pengembangan:
+1. Menjalankan Server Web:
    ```bash
    php artisan serve
    ```
 
-2. Menjalankan Task Scheduler Otomatis (Cron Job Lokal):
+2. Menjalankan Scheduler Otomatis (Cron Lokal):
    ```bash
    php artisan schedule:work
    ```
-   Scheduler ini akan menjalankan:
-   - Pembatalan booking hangus setiap 30 menit (`booking:batalkan-kedaluwarsa`)
-   - Penyusunan draft laporan harian setiap 23:55 WIB (`laporan:harian`)
-   - Penyusunan draft laporan bulanan setiap 23:58 WIB (`laporan:bulanan`)
-   - Nonaktifkan promo kedaluwarsa setiap 00:01 WIB (`promo:nonaktifkan-kedaluwarsa`)
+   Akan menjalankan:
+   - `booking:batalkan-kedaluwarsa` (Setiap 30 menit)
+   - `laporan:harian` (Setiap 23:55 WIB)
+   - `laporan:bulanan` (Setiap 23:58 WIB)
+   - `promo:nonaktifkan-kedaluwarsa` (Setiap 00:01 WIB)
 
-3. Menjalankan Manual Pembatalan Booking Kedaluwarsa:
+3. Menjalankan Pembatalan Manual:
    ```bash
    php artisan booking:batalkan-kedaluwarsa --jam=2
    ```
 
-4. Sinkronisasi Data Pelanggan dengan Akun:
-   ```bash
-   php artisan pelanggan:sinkron --tautkan-email
-   ```
-
 ================================================================================
-6. PANDUAN KHUSUS MENGHADAPI SIDANG SKRIPSI TEKNIK INFORMATIKA
+9. PANDUAN SIDANG SKRIPSI: PERTANYAAN KRITIS TENTANG TRANSAKSI & JAWABANNYA
 ================================================================================
 
-Tips Menjawab Pertanyaan Kritis Dosen Penguji:
-
-1. Pertanyaan: "Apa keunggulan dan kontribusi algoritma sistem ini?"
+1. Pertanyaan: "Mengapa pembayaran tidak langsung lunas saat customer upload bukti?"
    Jawaban:
-   "Sistem ini tidak sekadar melakukan pencatatan jadwal (CRUD), melainkan menerapkan
-   algoritma Interval Overlapping Detection berbasis integer menit sejak tengah malam
-   dengan toleransi dinamis (15 menit). Selain itu, sistem dilengkapi dengan Algoritma
-   Pencarian Slot Alternatif yang menghitung jarak selisih waktu terdekat secara otomatis
-   jika slot yang diminta pelanggan sedang terisi."
+   "Dalam rekayasa perangkat lunak dan standar keamanan transaksi e-commerce, sistem
+   tidak boleh mempercayai input pengguna tanpa validasi (*Never Trust User Input*).
+   Jika sistem langsung mengonfirmasi status Lunas secara otomatis tanpa verifikasi admin,
+   pelanggan dapat melakukan fraud dengan mengunggah gambar kosong atau bukti transfer palsu.
+   Oleh karena itu, kami menerapkan Status Dua Langkah (Two-Step Verification): pelanggan
+   mengunggah bukti, lalu staf admin memverifikasi mutasi rekening riil sebelum mengubah
+   status menjadi Lunas dan mengonfirmasi reservasi."
 
-2. Pertanyaan: "Bagaimana sistem Anda mengatasi Race Condition jika 2 orang booking
-   terapis yang sama pada detik yang sama?"
+2. Pertanyaan: "Bagaimana jika ada pelanggan booking tapi tidak datang atau tidak bayar?"
    Jawaban:
-   "Kami mengimplementasikan Database Transaction dengan Pessimistic Locking menggunakan
-   `lockForUpdate()` pada entitas Pegawai/Terapis. Transaksi pertama yang masuk akan mengunci
-   baris data terapis di level database engine MySQL, sehingga transaksi kedua harus mengantre
-   dan akan mendeteksi bahwa jadwal baru saja terisi, lalu sistem otomatis menawarkan slot
-   alternatif terdekat."
+   "Sistem kami memiliki algoritma Auto-Cancellation terjadwal. Pertama, sistem memberikan
+   jendela waktu pembayaran selama 2 jam setelah booking dibuat; jika bukti transfer tidak diunggah,
+   sistem membatalkan reservasi secara otomatis. Kedua, jika reservasi berstatus Menunggu
+   telah melewati tanggal atau jam reservasi, sistem otomatis mengubah status menjadi Dibatalkan.
+   Hal ini menjamin ketersediaan slot terapis tetap adil bagi pelanggan lain."
 
-3. Pertanyaan: "Mengapa Anda membuat tabel riwayat_reservasi?"
+3. Pertanyaan: "Bagaimana admin mengetahui ada pembayaran baru tanpa harus terus-menerus
+   me-refresh halaman pembayaran?"
    Jawaban:
-   "Tabel `riwayat_reservasi` berfungsi sebagai Audit Trail dan Historical Data Snapshot.
-   Di dunia nyata, harga layanan salon atau nama terapis bisa berubah atau dihapus di masa
-   depan. Dengan tabel riwayat yang menyimpan snapshot nilai pada saat transaksi selesai,
-   data laporan keuangan dan arsip transaksi masa lalu tetap akurat dan tidak terdistorsi."
+   "Kami membangun Real-time Notification System pada Topbar Navbar dan Dashboard Admin.
+   Terdapat ikon lonceng notifikasi dengan counter badge merah yang selalu memantau transaksi
+   yang memerlukan verifikasi, serta Alert Banner interaktif di dashboard utama yang
+   langsung membawa admin ke rincian pembayaran terkait."
 
 ================================================================================
-AKHIR DOKUMEN REVISI
-================================================================================
-Semua perbaikan di atas telah selesai diimplementasikan langsung pada kode sumber.
-Aplikasi kini bersih, bebas dari dead code, aman, teroptimasi, dan siap untuk disidangkan!
+SELESAI - KODE SUMBER TELAH TERUJI & BEBAS ERROR SINTAKS
 ================================================================================

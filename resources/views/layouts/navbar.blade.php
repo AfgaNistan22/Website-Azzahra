@@ -28,6 +28,67 @@
                 : asset('template/img/undraw_profile.svg');
         @endphp
 
+        {{-- Notifikasi Admin --}}
+        @if ($user->isAdmin())
+            @php
+                $notifBayar = \App\Models\Pembayaran::where('status', 'Menunggu')->whereNotNull('bukti_bayar')->count();
+                $notifJadwalHariIni = \App\Models\Reservasi::whereDate('tanggal', today())->whereIn('status', ['Menunggu', 'Dikonfirmasi'])->count();
+                $totalNotif = $notifBayar + ($notifJadwalHariIni > 0 ? 1 : 0);
+            @endphp
+            <li class="nav-item dropdown no-arrow mx-1">
+                <a class="nav-link dropdown-toggle position-relative text-gray-600" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Pusat Notifikasi">
+                    <i class="fas fa-bell fa-fw" style="font-size: 1.15rem;"></i>
+                    @if($totalNotif > 0)
+                        <span class="badge badge-danger badge-counter position-absolute" style="top: 8px; right: 2px; font-size: 0.65rem; border-radius: 10px; padding: 2px 5px;">
+                            {{ $totalNotif }}
+                        </span>
+                    @endif
+                </a>
+                <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in p-0" aria-labelledby="alertsDropdown" style="width: 320px; border-radius: 12px; overflow: hidden; z-index: 1060;">
+                    <div class="dropdown-header text-white font-weight-bold py-2 px-3 d-flex justify-content-between align-items-center" style="background-color: #8A1B2E;">
+                        <span><i class="fas fa-bell mr-1"></i> Notifikasi Salon</span>
+                        @if($totalNotif > 0)
+                            <span class="badge badge-light text-dark font-weight-bold">{{ $totalNotif }} Baru</span>
+                        @endif
+                    </div>
+                    @if($notifBayar > 0)
+                        <a class="dropdown-item d-flex align-items-center py-2 px-3 border-bottom" href="{{ route('pembayaran.index', ['status' => 'Menunggu']) }}">
+                            <div class="mr-3">
+                                <div class="p-2 rounded-circle text-white text-center" style="background: #e0a800; width: 36px; height: 36px; line-height: 20px;">
+                                    <i class="fas fa-receipt"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="small text-muted">{{ now()->translatedFormat('d M Y') }}</div>
+                                <span class="font-weight-bold text-dark">{{ $notifBayar }} Pembayaran</span> menunggu verifikasi bukti transfer.
+                            </div>
+                        </a>
+                    @endif
+                    @if($notifJadwalHariIni > 0)
+                        <a class="dropdown-item d-flex align-items-center py-2 px-3 border-bottom" href="{{ route('reservasi.index', ['katakunci' => today()->toDateString()]) }}">
+                            <div class="mr-3">
+                                <div class="p-2 rounded-circle text-white text-center" style="background: #4e73df; width: 36px; height: 36px; line-height: 20px;">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="small text-muted">Agenda Hari Ini</div>
+                                <span class="font-weight-bold text-dark">{{ $notifJadwalHariIni }} Reservasi</span> dijadwalkan hari ini.
+                            </div>
+                        </a>
+                    @endif
+                    @if($totalNotif === 0)
+                        <div class="dropdown-item text-center small text-muted py-3">
+                            <i class="fas fa-check-circle text-success mr-1"></i> Semua beres! Tidak ada notifikasi baru.
+                        </div>
+                    @endif
+                    <a class="dropdown-item text-center small text-muted py-2 bg-light font-weight-bold" href="{{ route('dashboard') }}">
+                        Ke Dashboard Utama &rarr;
+                    </a>
+                </div>
+            </li>
+        @endif
+
         <li class="nav-item dropdown no-arrow ml-3">
 
             {{-- User Toggle --}}

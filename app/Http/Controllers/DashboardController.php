@@ -7,6 +7,7 @@ use App\Models\Pelanggan;
 use App\Models\Pegawai;
 use App\Models\Perawatan;
 use App\Models\Reservasi;
+use App\Models\Pembayaran;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
@@ -33,6 +34,11 @@ class DashboardController extends Controller
             $reservasiDikonfirmasi = (int) $stats->dikonfirmasi;
             $reservasiSelesai      = (int) $stats->selesai;
             $reservasiDibatalkan   = (int) $stats->dibatalkan;
+
+            // Jumlah pembayaran yang sudah diunggah bukti bayarnya dan menunggu verifikasi admin
+            $pembayaranMenungguVerifikasi = Pembayaran::where('status', 'Menunggu')
+                ->whereNotNull('bukti_bayar')
+                ->count();
 
             // =====================================================
             // RESERVASI TERBARU
@@ -157,6 +163,8 @@ class DashboardController extends Controller
                     'reservasiDibatalkan',
 
                     'reservasiTerbaru',
+
+                    'pembayaranMenungguVerifikasi',
 
                     'chartConfig'
                 )

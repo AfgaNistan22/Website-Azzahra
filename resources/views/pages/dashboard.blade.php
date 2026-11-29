@@ -40,6 +40,31 @@
 
         </div>
 
+        {{-- =========================================================
+            NOTIFIKASI PERHATIAN ADMIN
+        ========================================================== --}}
+        @if(($pembayaranMenungguVerifikasi ?? 0) > 0)
+            <div class="alert alert-warning border-0 shadow-sm mb-4 d-flex align-items-center justify-content-between p-3 rounded" style="background: linear-gradient(135deg, #fff9e6, #fff3cd); border-left: 5px solid #e0a800 !important;">
+                <div class="d-flex align-items-center">
+                    <div class="mr-3 text-warning">
+                        <i class="fas fa-bell fa-2x"></i>
+                    </div>
+                    <div>
+                        <h6 class="font-weight-bold text-dark mb-1">
+                            Pemberitahuan: {{ $pembayaranMenungguVerifikasi }} Bukti Pembayaran Menunggu Verifikasi Admin!
+                        </h6>
+                        <small class="text-muted">
+                            Pelanggan telah mengunggah bukti transfer. Silakan periksa keaslian bukti dan verifikasi status pembayaran menjadi Lunas.
+                        </small>
+                    </div>
+                </div>
+                <div>
+                    <a href="{{ route('pembayaran.index', ['status' => 'Menunggu']) }}" class="btn btn-warning btn-sm font-weight-bold px-3 shadow-sm text-dark">
+                        <i class="fas fa-check-circle mr-1"></i> Periksa Sekarang
+                    </a>
+                </div>
+            </div>
+        @endif
 
         {{-- =========================================================
             KPI CARDS
