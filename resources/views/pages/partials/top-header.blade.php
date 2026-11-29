@@ -116,13 +116,41 @@
                             @endif
                         </div>
 
-                        <form class="ph-menu-foot" action="{{ route('logout') }}" method="POST">
+                        <form id="logout-form-publik" class="ph-menu-foot" action="{{ route('logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="ph-item ph-item-danger" role="menuitem">
+                            <button type="button" class="ph-item ph-item-danger" role="menuitem" onclick="konfirmasiKeluarPublik()">
                                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 <span>Keluar</span>
                             </button>
                         </form>
+
+                        <script>
+                        function konfirmasiKeluarPublik() {
+                            const form = document.getElementById('logout-form-publik');
+                            if (typeof Swal === 'undefined') {
+                                if (confirm('Apakah Anda yakin ingin keluar?')) {
+                                    form.submit();
+                                }
+                                return;
+                            }
+
+                            Swal.fire({
+                                title: 'Konfirmasi Keluar',
+                                text: 'Apakah Anda yakin ingin keluar dari akun Anda?',
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonColor: '#8A1B2E',
+                                cancelButtonColor: '#6c757d',
+                                confirmButtonText: 'Ya, Keluar',
+                                cancelButtonText: 'Tidak',
+                                reverseButtons: true
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    form.submit();
+                                }
+                            });
+                        }
+                        </script>
 
                     </div>
                 </div>
