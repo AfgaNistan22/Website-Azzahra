@@ -22,7 +22,7 @@
                 type="search"
                 name="search"
                 value="{{ request('search') }}"
-                placeholder="Cari nama/kategori perawatan (cth: Facial, Creambath)..."
+                placeholder="Cari perawatan..."
                 title="Cari layanan berdasarkan nama perawatan atau kategori"
                 aria-label="Cari layanan perawatan"
             >
