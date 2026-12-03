@@ -164,7 +164,7 @@ class PenjadwalanReservasi
         }
 
         if ($tanggal === $hariIni && $mulai <= ($sekarang->hour * 60 + $sekarang->minute)) {
-            return 'Jam mulai sudah lewat. Pilih jam yang lebih akhir.';
+            return 'Waktu yang Anda pilih sudah lewat. Silakan pilih jam yang lebih siang atau pilih tanggal besok.';
         }
 
         return null;
