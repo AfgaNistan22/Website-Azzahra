@@ -237,9 +237,13 @@
                                 aria-hidden="true"
                                 style="position:absolute;left:-9999px">
 
-                            <div class="small text-muted-elite">
+                            <div class="small text-muted-elite p-2 rounded mt-2" style="background:#fdf8f9; border:1px solid #f0dde3;">
+                                <strong>Keuntungan punya akun:</strong> Akses <em>Promo Khusus Member</em>, pantau riwayat booking otomatis tanpa perlu lacak manual, dan tulis ulasan layanan.
+                                <br>
                                 Sudah punya akun?
                                 <a href="{{ route('login') }}" style="color:#64172D;font-weight:700;">Masuk</a>
+                                &middot;
+                                <a href="{{ route('register') }}" style="color:#64172D;font-weight:700;">Daftar Gratis</a>
                                 &middot;
                                 Sudah booking?
                                 <a href="{{ route('booking.lacak') }}" style="color:#64172D;font-weight:700;">Lacak booking</a>
@@ -570,9 +574,9 @@
                                         <input type="time"
                                             name="jam_mulai"
                                             id="jam_mulai"
-                                            value="{{ old('jam_mulai', '08:00') }}"
+                                            value="{{ old('jam_mulai', '09:00') }}"
                                             class="form-control-elite @error('jam_mulai') is-invalid @enderror"
-                                            min="08:00"
+                                            min="09:00"
                                             max="17:00"
                                             required>
                                     </div>
@@ -827,7 +831,7 @@ document.addEventListener('DOMContentLoaded', function () {
     |--------------------------------------------------------------------------
     */
 
-    const JAM_BUKA = '08:00';
+    const JAM_BUKA = '09:00';
     const JAM_TUTUP = '17:00';
     const MAX_QTY = 10;
     const TREATMENT_SLIDE_GAP = 14;
@@ -1674,7 +1678,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         style="font-size:11px;">
                         <i class="fas fa-info-circle mr-1"></i>
                         Tidak ditemukan slot kosong pada jam operasional
-                        08:00 - 17:00 untuk durasi perawatan tersebut.
+                        09:00 - 17:00 untuk durasi perawatan tersebut.
                     </div>
                 `;
 
@@ -1912,7 +1916,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 title: 'Jadwal di luar jam operasional',
                 html:
                     'Jam operasional Azzahra Salon & Spa adalah ' +
-                    '<strong>08:00 - 17:00</strong>.',
+                    '<strong>09:00 - 17:00</strong>.',
                 confirmButtonColor: '#64172D'
             });
 

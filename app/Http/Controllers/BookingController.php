@@ -433,12 +433,16 @@ class BookingController extends Controller
         $pesan = $this->jadwal->validasiWaktu($v['tanggal'], $mulai, $selesai);
 
         if ($pesan) {
+            $rekomendasi = ($selesai > $mulai)
+                ? $this->jadwal->cariSlot($v['tanggal'], (int) $v['pegawai_id'], $selesai - $mulai, $mulai)
+                : [];
+
             return response()->json([
                 'status'                => 'tidak_valid',
                 'message'               => $pesan,
                 'wait_minutes'          => 0,
                 'reservasi_berbenturan' => null,
-                'rekomendasi'           => [],
+                'rekomendasi'           => $rekomendasi,
             ]);
         }
 

@@ -28,6 +28,32 @@
 
     <link rel="stylesheet" href="{{ asset('template/css/guest.css') }}">
 
+    <style>
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        /* Mengurangi ruang kosong berlebih di sisi kiri & kanan pada layar lebar */
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 92% !important;
+            }
+        }
+
+        /* Memastikan konten tidak terpotong di layar mobile */
+        @media (max-width: 767.98px) {
+            .container {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+                max-width: 100% !important;
+            }
+            img, table, .card, .bkl-empty, .bks-card {
+                max-width: 100% !important;
+            }
+        }
+    </style>
+
     @stack('styles')
 </head>
 
