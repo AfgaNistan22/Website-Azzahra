@@ -50,10 +50,10 @@
 
         <div class="ph-actions">
             @guest
-                <a class="ph-link" href="{{ route('login') }}">Masuk</a>
+                <a class="ph-link" href="{{ route('login') }}" title="Masuk untuk melihat riwayat booking & promo member">Masuk</a>
 
                 @if (Route::has('register'))
-                    <a class="ph-btn" href="{{ route('register') }}">Daftar</a>
+                    <a class="ph-btn" href="{{ route('register') }}" title="Daftar akun untuk akses promo khusus member & riwayat booking otomatis">Daftar</a>
                 @endif
             @else
                 <div class="ph-user">
