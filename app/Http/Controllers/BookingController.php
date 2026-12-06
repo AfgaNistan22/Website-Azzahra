@@ -89,7 +89,7 @@ class BookingController extends Controller
 
         return view('pages.booking.saya', [
             'booking'          => $booking,
-            'metodePembayaran' => MetodePembayaran::aktif()->get(),
+            'metodePembayaran' => $this->metodePembayaranAktif(),
             'kontakSalon'      => $this->kontakSalon(),
         ]);
     }
@@ -135,7 +135,7 @@ class BookingController extends Controller
 
         return view('pages.booking.saya', [
             'booking'          => $booking,
-            'metodePembayaran' => MetodePembayaran::aktif()->get(),
+            'metodePembayaran' => $this->metodePembayaranAktif(),
             'kontakSalon'      => $this->kontakSalon(),
         ]);
     }
@@ -200,7 +200,7 @@ class BookingController extends Controller
 
         return view('pages.booking.pembayaran', [
             'booking'          => $booking,
-            'metodePembayaran' => MetodePembayaran::aktif()->get(),
+            'metodePembayaran' => $this->metodePembayaranAktif(),
             'totalAsli'        => $totalAsli,
             'promoTersedia'    => $this->promoTersedia($booking, $totalAsli),
         ]);
@@ -974,5 +974,21 @@ class BookingController extends Controller
         } catch (\Throwable $e) {
             Log::warning('Gagal sinkron booking kedaluwarsa on-the-fly: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Mengambil metode pembayaran aktif. Jika tabel masih kosong (belum di-seed),
+     * otomatis menjalankan MetodePembayaranSeeder agar selalu tersedia.
+     */
+    private function metodePembayaranAktif()
+    {
+        $metode = MetodePembayaran::aktif()->get();
+
+        if ($metode->isEmpty() && MetodePembayaran::count() === 0) {
+            (new \Database\Seeders\MetodePembayaranSeeder())->run();
+            $metode = MetodePembayaran::aktif()->get();
+        }
+
+        return $metode;
     }
 }
