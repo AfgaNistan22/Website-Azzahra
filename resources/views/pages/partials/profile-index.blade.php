@@ -131,11 +131,15 @@
         $foto = \Illuminate\Support\Str::startsWith($user->photo, ['http://', 'https://'])
             ? $user->photo
             : asset('storage/' . $user->photo);
+    } elseif ($user->avatar) {
+        $foto = \Illuminate\Support\Str::startsWith($user->avatar, ['http://', 'https://'])
+            ? $user->avatar
+            : asset('storage/' . $user->avatar);
     } else {
         $foto = $fotoDefault;
     }
 
-    $adaFoto = ($pelanggan && $pelanggan->foto) || $user->photo;
+    $adaFoto = ($pelanggan && $pelanggan->foto) || $user->photo || $user->avatar;
 
     $urlProfil = \Illuminate\Support\Facades\Route::has('profile') ? route('profile') : url('/profile');
     $urlSandi  = \Illuminate\Support\Facades\Route::has('password.change') ? route('password.change') : url('/change');

@@ -31,6 +31,10 @@
             $photoUrl = Str::startsWith($authUser->photo, ['http://', 'https://'])
                 ? $authUser->photo
                 : Storage::url($authUser->photo);
+        } elseif (!empty($authUser->avatar)) {
+            $photoUrl = Str::startsWith($authUser->avatar, ['http://', 'https://'])
+                ? $authUser->avatar
+                : Storage::url($authUser->avatar);
         }
 
         $firstName    = Str::of(trim($authUser->name))->before(' ')->toString();
