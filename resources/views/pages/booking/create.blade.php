@@ -569,17 +569,79 @@
                                         Jam Mulai <span class="text-maroon-elite">*</span>
                                     </label>
 
-                                    <div class="input-group-elite">
-                                        <span class="input-icon-box-elite"><i class="far fa-clock"></i></span>
-                                        <input type="time"
-                                            name="jam_mulai"
-                                            id="jam_mulai"
-                                            value="{{ old('jam_mulai', '09:00') }}"
-                                            class="form-control-elite @error('jam_mulai') is-invalid @enderror"
-                                            min="09:00"
-                                            max="17:00"
-                                            required>
+                                    <div class="position-relative" id="jamPickerWrap">
+                                        <div class="input-group-elite" style="cursor:pointer;" onclick="toggleJamPicker()">
+                                            <span class="input-icon-box-elite"><i class="far fa-clock"></i></span>
+                                            <input type="text"
+                                                id="jam_mulai_display"
+                                                value="{{ old('jam_mulai', '09:00') }} WIB"
+                                                class="form-control-elite @error('jam_mulai') is-invalid @enderror"
+                                                style="cursor:pointer; background:#fff;"
+                                                readonly>
+                                            <input type="hidden"
+                                                name="jam_mulai"
+                                                id="jam_mulai"
+                                                value="{{ old('jam_mulai', '09:00') }}"
+                                                required>
+                                        </div>
+
+                                        <div id="jamPickerPopup"
+                                             style="display:none; position:absolute; top:100%; left:0; right:0; z-index:1050; background:#fff; border:1px solid #e6d5da; border-radius:14px; box-shadow:0 12px 28px rgba(100,23,45,.15); padding:12px; margin-top:6px;">
+                                            <div class="d-flex justify-content-between align-items-center mb-2 pb-1" style="border-bottom:1px solid #f3e6ea;">
+                                                <small style="font-weight:700; color:#64172D;"><i class="far fa-clock mr-1"></i> Pilih Jam Mulai (WIB)</small>
+                                                <small class="text-muted">09:00 - 16:45</small>
+                                            </div>
+                                            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; max-height:220px; overflow-y:auto;">
+                                                @for ($m = 540; $m <= 1005; $m += 15)
+                                                    @php
+                                                        $slot = sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
+                                                        $aktif = old('jam_mulai', '09:00') === $slot;
+                                                    @endphp
+                                                    <button type="button"
+                                                            class="jam-slot-btn"
+                                                            data-slot="{{ $slot }}"
+                                                            onclick="pilihJamSlot('{{ $slot }}')"
+                                                            style="padding:6px 4px; border-radius:8px; font-size:12.5px; font-weight:600; border:1px solid {{ $aktif ? '#64172D' : '#eadce0' }}; background:{{ $aktif ? '#64172D' : '#fff' }}; color:{{ $aktif ? '#fff' : '#3a262c' }}; cursor:pointer; transition:all .15s;">
+                                                        {{ $slot }}
+                                                    </button>
+                                                @endfor
+                                            </div>
+                                        </div>
                                     </div>
+
+                                    <script>
+                                    function toggleJamPicker() {
+                                        const pop = document.getElementById('jamPickerPopup');
+                                        if (!pop) return;
+                                        pop.style.display = (pop.style.display === 'none' || pop.style.display === '') ? 'block' : 'none';
+                                    }
+
+                                    function pilihJamSlot(slot) {
+                                        const hidden = document.getElementById('jam_mulai');
+                                        const disp   = document.getElementById('jam_mulai_display');
+                                        const pop    = document.getElementById('jamPickerPopup');
+                                        if (hidden) {
+                                            hidden.value = slot;
+                                            hidden.dispatchEvent(new Event('change', { bubbles: true }));
+                                        }
+                                        if (disp) disp.value = slot + ' WIB';
+                                        document.querySelectorAll('.jam-slot-btn').forEach(btn => {
+                                            const active = btn.dataset.slot === slot;
+                                            btn.style.background = active ? '#64172D' : '#fff';
+                                            btn.style.color      = active ? '#fff' : '#3a262c';
+                                            btn.style.borderColor= active ? '#64172D' : '#eadce0';
+                                        });
+                                        if (pop) pop.style.display = 'none';
+                                    }
+
+                                    document.addEventListener('click', function (e) {
+                                        const wrap = document.getElementById('jamPickerWrap');
+                                        const pop  = document.getElementById('jamPickerPopup');
+                                        if (wrap && pop && !wrap.contains(e.target)) {
+                                            pop.style.display = 'none';
+                                        }
+                                    });
+                                    </script>
 
                                     @error('jam_mulai')
                                         <small class="text-maroon-elite d-block mt-1">{{ $message }}</small>
