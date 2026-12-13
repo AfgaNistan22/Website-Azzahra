@@ -2,6 +2,7 @@
 <?php
 
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\NonAdminMiddleware;
 use App\Http\Middleware\PelangganMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,8 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'admin' => AdminMiddleware::class,
+            'admin'     => AdminMiddleware::class,
             'pelanggan' => PelangganMiddleware::class,
+            'nonadmin'  => NonAdminMiddleware::class,
         ]);
 
         // Konfigurasi HTTPS untuk Railway

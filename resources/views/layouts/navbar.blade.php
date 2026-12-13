@@ -172,15 +172,6 @@
                     </a>
                 @endif
 
-                {{-- Beranda --}}
-                @if ($user->isAdmin())
-                    <a class="dropdown-item elite-item"
-                       href="{{ url('/home') }}">
-                        <i class="fas fa-home fa-sm fa-fw mr-2"></i>
-                        Beranda
-                    </a>
-                @endif
-
                 <div class="dropdown-divider"></div>
 
                 {{-- Form Logout --}}

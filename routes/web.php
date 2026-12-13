@@ -53,15 +53,17 @@ RateLimiter::for('booking-lacak', fn (Request $request) => Limit::perMinute(5)->
 // Tidak memerlukan login
 // ==================================================
 
-Route::get('/', [HomeController::class, 'index'])
-    ->name('home');
+Route::middleware('nonadmin')->group(function () {
+    Route::get('/', [HomeController::class, 'index'])
+        ->name('home');
 
-// Alias saja: nama 'home' sudah dipakai oleh route '/' di atas.
-// Nama yang sama dua kali membuat route:cache gagal.
-Route::get('/home', [HomeController::class, 'index']);
+    // Alias saja: nama 'home' sudah dipakai oleh route '/' di atas.
+    // Nama yang sama dua kali membuat route:cache gagal.
+    Route::get('/home', [HomeController::class, 'index']);
 
-Route::get('/layanan/{id}', [HomeController::class, 'detail'])
-    ->name('layanan.detail');
+    Route::get('/layanan/{id}', [HomeController::class, 'detail'])
+        ->name('layanan.detail');
+});
 
 Route::get('/login', [AuthController::class, 'login'])
     ->name('login');
@@ -91,21 +93,23 @@ Route::middleware('guest')->group(function () {
         ->name('auth.social.callback');
 });
 
-Route::get('/jadwal-terapis', [JadwalTerapisController::class, 'index'])
-    ->name('jadwal-terapis.index');
+Route::middleware('nonadmin')->group(function () {
+    Route::get('/jadwal-terapis', [JadwalTerapisController::class, 'index'])
+        ->name('jadwal-terapis.index');
 
-Route::get('/perawatan-layanan', [PerawatanLayananController::class, 'index'])
-    ->name('perawatan-layanan.index');
+    Route::get('/perawatan-layanan', [PerawatanLayananController::class, 'index'])
+        ->name('perawatan-layanan.index');
 
-Route::get('/lokasi', [LokasiController::class, 'index'])
-    ->name('lokasi.index');
+    Route::get('/lokasi', [LokasiController::class, 'index'])
+        ->name('lokasi.index');
 
-Route::get('/promo-terbaru', [HalamanPublikController::class, 'promo'])->name('promo.publik');
-Route::get('/sejarah', [HalamanPublikController::class, 'sejarah'])->name('sejarah');
-Route::get('/kontak-kami', [HalamanPublikController::class, 'kontak'])->name('kontak');
-Route::get('/galeri', [HalamanPublikController::class, 'galeri'])->name('galeri.index');
-// bagian publik (tanpa login), dekat route /galeri
-Route::get('/testimoni', [TestimoniController::class, 'index'])->name('testimoni.index');
+    Route::get('/promo-terbaru', [HalamanPublikController::class, 'promo'])->name('promo.publik');
+    Route::get('/sejarah', [HalamanPublikController::class, 'sejarah'])->name('sejarah');
+    Route::get('/kontak-kami', [HalamanPublikController::class, 'kontak'])->name('kontak');
+    Route::get('/galeri', [HalamanPublikController::class, 'galeri'])->name('galeri.index');
+    // bagian publik (tanpa login), dekat route /galeri
+    Route::get('/testimoni', [TestimoniController::class, 'index'])->name('testimoni.index');
+});
 
 
 // ==================================================
@@ -122,7 +126,7 @@ Route::get('/testimoni', [TestimoniController::class, 'index'])->name('testimoni
 // sendiri, jadi seringnya cek jadwal tidak menghabiskan jatah kirim booking.
 // ==================================================
 
-Route::middleware('throttle:booking-umum')->group(function () {
+Route::middleware(['throttle:booking-umum', 'nonadmin'])->group(function () {
 
     Route::get('/booking/buat', [BookingController::class, 'create'])
         ->name('booking.create');
@@ -145,6 +149,10 @@ Route::middleware('throttle:booking-umum')->group(function () {
     Route::get('/booking/{booking}', [BookingController::class, 'detail'])
         ->whereNumber('booking')
         ->name('booking.detail');
+
+    Route::get('/booking/{booking}/nota/pdf', [BookingController::class, 'notaPdf'])
+        ->whereNumber('booking')
+        ->name('booking.nota.pdf');
 
     Route::get('/booking/{booking}/pembayaran', [BookingController::class, 'pembayaran'])
         ->whereNumber('booking')
@@ -202,9 +210,11 @@ Route::middleware(['auth'])->group(function () {
         ->whereNumber('testimoni')
         ->name('testimoni.destroy');
 
-    // Khusus akun login: booking terdekat dan seluruh riwayat booking
-    Route::get('/booking-saya',   [BookingController::class, 'saya'])->name('booking.saya');
-    Route::get('/daftar-booking', [BookingController::class, 'daftar'])->name('booking.daftar');
+    // Khusus akun login: booking terdekat dan seluruh riwayat booking (dilarang untuk Admin)
+    Route::middleware('nonadmin')->group(function () {
+        Route::get('/booking-saya',   [BookingController::class, 'saya'])->name('booking.saya');
+        Route::get('/daftar-booking', [BookingController::class, 'daftar'])->name('booking.daftar');
+    });
 
 });
 

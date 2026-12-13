@@ -10,8 +10,10 @@ use App\Models\Perawatan;
 use App\Models\Promo;
 use App\Models\Reservasi;
 use App\Console\Commands\BatalkanBookingKedaluwarsa;
+use App\Services\NotifikasiService;
 use App\Services\PelangganAkun;
 use App\Services\PenjadwalanReservasi;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -60,7 +62,8 @@ class BookingController extends Controller
 
     public function __construct(
         private PenjadwalanReservasi $jadwal,
-        private PelangganAkun $akun
+        private PelangganAkun $akun,
+        private NotifikasiService $notifikasi
     ) {
     }
 
@@ -91,6 +94,7 @@ class BookingController extends Controller
             'booking'          => $booking,
             'metodePembayaran' => $this->metodePembayaranAktif(),
             'kontakSalon'      => $this->kontakSalon(),
+            'linkNotaWa'       => $booking ? $this->notifikasi->linkNotaWa($booking) : null,
         ]);
     }
 
@@ -137,7 +141,19 @@ class BookingController extends Controller
             'booking'          => $booking,
             'metodePembayaran' => $this->metodePembayaranAktif(),
             'kontakSalon'      => $this->kontakSalon(),
+            'linkNotaWa'       => $booking ? $this->notifikasi->linkNotaWa($booking) : null,
         ]);
+    }
+
+    /** GET /booking/{booking}/nota/pdf : unduh nota reservasi dalam format PDF */
+    public function notaPdf(Reservasi $booking)
+    {
+        $this->pastikanMilikSendiri($booking);
+
+        $booking->load(['perawatans', 'pegawai', 'pembayaran', 'pelanggan.user']);
+
+        return Pdf::loadView('pages.booking.nota_pdf', compact('booking'))
+            ->download('Nota-' . $booking->kode_reservasi . '.pdf');
     }
 
 
@@ -594,6 +610,8 @@ class BookingController extends Controller
                 'line'    => $e->getLine(),
             ]);
 
+            $this->notifikasi->notifikasiTroubleAdmin('BookingController@store', $e->getMessage());
+
             return back()->withInput()->with(
                 'error',
                 'Booking belum dapat disimpan. Silakan coba beberapa saat lagi.'
@@ -608,6 +626,9 @@ class BookingController extends Controller
                 $mulai
             );
 
+            $noHp = $pelanggan->no_telepon ?? ($validated['no_whatsapp'] ?? '');
+            $this->notifikasi->notifikasiReservasiGagal($noHp, 'Jadwal terapis pada waktu tersebut sudah terisi/bentrok.');
+
             // 'rekomendasi' = nama session yang dibaca view create.blade.php
             return back()
                 ->withInput()
@@ -616,6 +637,9 @@ class BookingController extends Controller
         }
 
         $reservasi = $hasil['reservasi'];
+
+        // Kirim notifikasi WA & SMS ke pelanggan serta notifikasi WA ke Admin (082136438154)
+        $this->notifikasi->notifikasiReservasiBerhasil($reservasi);
 
         // Tamu: simpan akses ke booking ini di session
         if ($tamu) {

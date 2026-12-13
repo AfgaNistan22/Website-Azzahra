@@ -240,24 +240,32 @@
 
                                 $isToday    = $tanggalCell === $hariIni;
                                 $isSelected = $tanggalCell && $tanggalDipilih === $tanggalCell;
+                                $isPenuh    = $tanggalCell && in_array($tanggalCell, $tanggalPenuh ?? [], true);
                             @endphp
 
                             @if ($nomorHari)
-                                <div class="jt-day {{ $isToday ? 'is-today' : '' }} {{ $isSelected ? 'is-selected' : '' }}"
-                                     style="--n: {{ $urutan }}">
+                                <div class="jt-day {{ $isToday ? 'is-today' : '' }} {{ $isSelected ? 'is-selected' : '' }} {{ $isPenuh ? 'is-full-maroon' : '' }}"
+                                     style="--n: {{ $urutan }}; {{ $isPenuh ? 'background-color: #64172D !important; color: #ffffff !important; border-color: #8A1B2E !important;' : '' }}">
 
                                     {{-- Satu tautan per hari (sebelumnya satu tautan per reservasi) --}}
                                     <a class="jt-day-link"
                                        @if ($isToday) aria-current="date" @endif
+                                       @if ($isPenuh) title="Jadwal pada tanggal ini sudah penuh" @endif
                                        aria-label="{{ $nomorHari }} {{ $awalBulan->translatedFormat('F') }}, {{ $reservasiHari->count() }} reservasi"
                                        href="{{ route('jadwal-terapis.index', [
                                            'bulan'   => $bulan,
                                            'tahun'   => $tahun,
                                            'cari'    => $cari,
                                            'tanggal' => $tanggalCell
-                                       ]) }}#jt-detail">
+                                       ]) }}#jt-detail"
+                                       @if ($isPenuh) style="color: #ffffff !important;" @endif>
 
-                                        <span class="jt-day-number">{{ $nomorHari }}</span>
+                                        <span class="jt-day-number" @if ($isPenuh) style="color: #ffffff !important;" @endif>
+                                            {{ $nomorHari }}
+                                            @if ($isPenuh)
+                                                <span style="background:#ffffff; color:#64172D; font-size:9px; font-weight:800; padding:1px 5px; border-radius:4px; margin-left:4px; vertical-align:middle;">PENUH</span>
+                                            @endif
+                                        </span>
 
                                         @foreach ($reservasiHari->take(3) as $item)
                                             <span class="jt-event {{ $kelasStatus($item->status) }}">

@@ -110,6 +110,23 @@ class JadwalTerapisController extends Controller
         $bulanSebelumnya = $awalBulan->copy()->subMonth();
         $bulanBerikutnya = $awalBulan->copy()->addMonth();
 
+        // Hitung tanggal yang sudah penuh (diblokir warna maroon)
+        $jumlahTerapisAktif = max(1, \App\Models\Pegawai::where('status', 'Aktif')->count());
+        $kapasitasHarianMenit = $jumlahTerapisAktif * 480; // 09:00 - 17:00 = 8 jam = 480 menit
+        $tanggalPenuh = [];
+
+        foreach ($reservasi->groupBy(fn ($r) => \Carbon\Carbon::parse($r->tanggal)->toDateString()) as $tgl => $items) {
+            $terpakai = 0;
+            foreach ($items as $item) {
+                $m = (int) substr((string) $item->jam_mulai, 0, 2) * 60 + (int) substr((string) $item->jam_mulai, 3, 2);
+                $s = (int) substr((string) $item->jam_selesai, 0, 2) * 60 + (int) substr((string) $item->jam_selesai, 3, 2);
+                $terpakai += max(0, $s - $m);
+            }
+            if ($terpakai >= ($kapasitasHarianMenit - 30)) {
+                $tanggalPenuh[] = $tgl;
+            }
+        }
+
         return view('pages.jadwal-terapis.index', compact(
             'reservasi',
             'bulan',
@@ -122,7 +139,8 @@ class JadwalTerapisController extends Controller
             'totalMenunggu',
             'kalender',
             'bulanSebelumnya',
-            'bulanBerikutnya'
+            'bulanBerikutnya',
+            'tanggalPenuh'
         ));
     }
 }
