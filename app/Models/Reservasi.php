@@ -89,6 +89,14 @@ class Reservasi extends Model
         );
     }
 
+    /**
+     * Alias relasi pegawai untuk kompatibilitas view/query yang memakai nama 'terapis'.
+     */
+    public function terapis()
+    {
+        return $this->pegawai();
+    }
+
 
     /**
      * Pembayaran

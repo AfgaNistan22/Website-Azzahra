@@ -31,3 +31,9 @@ Schedule::command('promo:nonaktifkan-kedaluwarsa')
 Schedule::command('booking:batalkan-kedaluwarsa')
     ->everyThirtyMinutes()
     ->withoutOverlapping();
+
+// Setiap pagi pukul 07:30 WIB: kirim pengingat WA jadwal hari ini ke pelanggan & ringkasan ke Admin
+Schedule::command('booking:kirim-pengingat')
+    ->dailyAt('07:30')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();

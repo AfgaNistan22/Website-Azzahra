@@ -70,9 +70,9 @@ class BatalkanBookingKedaluwarsa extends Command
             ->get();
 
         foreach ($lewatJadwal as $res) {
-            DB::transaction(function () use ($res) {
-                $alasan = 'Dibatalkan otomatis oleh sistem: Melewati jadwal reservasi yang dipesan.';
+            $alasan = 'Dibatalkan otomatis oleh sistem: Melewati jadwal reservasi yang dipesan.';
 
+            DB::transaction(function () use ($res, $alasan) {
                 $res->update([
                     'status'          => 'Dibatalkan',
                     'alasan_batal'    => $alasan,
@@ -86,6 +86,8 @@ class BatalkanBookingKedaluwarsa extends Command
                     ]);
                 }
             });
+
+            app(\App\Services\NotifikasiService::class)->notifikasiBookingDibatalkan($res, $alasan, true);
 
             $total++;
         }
@@ -101,9 +103,9 @@ class BatalkanBookingKedaluwarsa extends Command
             ->get();
 
         foreach ($tanpaBukti as $res) {
-            DB::transaction(function () use ($res, $jam) {
-                $alasan = "Dibatalkan otomatis oleh sistem: Bukti pembayaran tidak diunggah dalam batas {$jam} jam.";
+            $alasan = "Dibatalkan otomatis oleh sistem: Bukti pembayaran tidak diunggah dalam batas {$jam} jam.";
 
+            DB::transaction(function () use ($res, $alasan) {
                 $res->update([
                     'status'          => 'Dibatalkan',
                     'alasan_batal'    => $alasan,
@@ -117,6 +119,8 @@ class BatalkanBookingKedaluwarsa extends Command
                     ]);
                 }
             });
+
+            app(\App\Services\NotifikasiService::class)->notifikasiBookingDibatalkan($res, $alasan, true);
 
             $total++;
         }

@@ -16,8 +16,15 @@ use Illuminate\Support\Facades\Log;
  */
 class NotifikasiService
 {
-    /** Nomor WhatsApp resmi Admin / CS Bot Azzahra Salon & Spa */
+    /** Nomor WhatsApp default Admin / CS Bot Azzahra Salon & Spa */
     public const ADMIN_WA = '6282136438154';
+
+    private function adminWa(): string
+    {
+        $configured = $this->formatWa((string) config('salon.whatsapp', self::ADMIN_WA));
+
+        return $configured !== '' ? $configured : self::ADMIN_WA;
+    }
 
     /**
      * Normalisasi nomor HP Indonesia ke format internasional 628xxx.
@@ -172,7 +179,7 @@ class NotifikasiService
             . "Total: Rp {$total}\n"
             . "Sumber: " . ($reservasi->sumber === 'tamu' ? 'Tamu' : 'Akun Terdaftar');
 
-        $waAdmin = $this->kirimWa(self::ADMIN_WA, $pesanAdmin);
+        $waAdmin = $this->kirimWa($this->adminWa(), $pesanAdmin);
 
         return [
             'wa_pelanggan'  => $waPelanggan,
@@ -251,7 +258,123 @@ class NotifikasiService
             . "Detail Error: {$pesanError}\n\n"
             . "Mohon segera ditindaklanjuti.";
 
-        $this->kirimWa(self::ADMIN_WA, $pesan);
+        $this->kirimWa($this->adminWa(), $pesan);
+    }
+
+    /**
+     * Notifikasi ke Admin saat pelanggan (akun atau tamu) mengunggah bukti pembayaran.
+     */
+    public function notifikasiBuktiBayarDiunggah(Reservasi $reservasi): void
+    {
+        $reservasi->loadMissing(['pelanggan', 'pembayaran']);
+
+        $namaPelanggan = $reservasi->pelanggan->nama ?? 'Pelanggan';
+        $noHp          = $reservasi->pelanggan->no_telepon ?? '-';
+        $total         = number_format((int) ($reservasi->pembayaran->jumlah ?? 0), 0, ',', '.');
+        $metode        = $reservasi->pembayaran->metode_pembayaran ?? '-';
+
+        $pesan = "[BUKTI PEMBAYARAN MASUK]\n"
+            . "Kode: *{$reservasi->kode_reservasi}*\n"
+            . "Pelanggan: {$namaPelanggan} ({$noHp})\n"
+            . "Metode: {$metode}\n"
+            . "Total: Rp {$total}\n\n"
+            . "Mohon segera periksa dan verifikasi di panel Admin.";
+
+        $this->kirimWa($this->adminWa(), $pesan);
+    }
+
+    /**
+     * Notifikasi ke Pelanggan saat bukti pembayaran ditolak oleh Admin.
+     */
+    public function notifikasiPembayaranDitolak(Reservasi $reservasi, string $alasan): void
+    {
+        $reservasi->loadMissing(['pelanggan.user']);
+
+        $namaPelanggan = $reservasi->pelanggan->nama ?? 'Pelanggan';
+        $noHp          = $reservasi->pelanggan->no_telepon ?? ($reservasi->pelanggan->user->phone ?? '');
+
+        $pesan = "Halo {$namaPelanggan},\n"
+            . "Bukti pembayaran untuk booking *{$reservasi->kode_reservasi}* belum dapat diverifikasi.\n"
+            . "Alasan: {$alasan}\n\n"
+            . "Silakan unggah ulang bukti pembayaran yang valid melalui website Azzahra Salon & Spa.";
+
+        $pesanSms = "Azzahra Salon: Bukti bayar {$reservasi->kode_reservasi} ditolak ({$alasan}). Silakan unggah ulang di website.";
+
+        $this->kirimWa($noHp, $pesan);
+        $this->kirimSms($noHp, $pesanSms);
+    }
+
+    /**
+     * Notifikasi pembatalan booking:
+     * - Jika dibatalkan otomatis oleh sistem -> kirim WA ke Pelanggan.
+     * - Jika dibatalkan oleh pelanggan -> kirim WA ke Admin.
+     */
+    public function notifikasiBookingDibatalkan(Reservasi $reservasi, ?string $alasan = null, bool $olehSistem = false): void
+    {
+        $reservasi->loadMissing(['pelanggan.user']);
+
+        $namaPelanggan = $reservasi->pelanggan->nama ?? 'Pelanggan';
+        $noHp          = $reservasi->pelanggan->no_telepon ?? ($reservasi->pelanggan->user->phone ?? '');
+        $tanggal       = \Carbon\Carbon::parse($reservasi->tanggal)->translatedFormat('d F Y');
+        $jam           = substr((string) $reservasi->jam_mulai, 0, 5);
+        $ketAlasan     = $alasan ?: '-';
+
+        if ($olehSistem) {
+            $pesan = "Halo {$namaPelanggan},\n"
+                . "Booking *{$reservasi->kode_reservasi}* ({$tanggal} pukul {$jam} WIB) telah dibatalkan otomatis.\n"
+                . "Keterangan: {$ketAlasan}\n\n"
+                . "Silakan buat booking baru jika masih ingin menjadwalkan perawatan.";
+
+            $this->kirimWa($noHp, $pesan);
+            return;
+        }
+
+        $pesanAdmin = "[PEMBATALAN BOOKING OLEH PELANGGAN]\n"
+            . "Kode: *{$reservasi->kode_reservasi}*\n"
+            . "Pelanggan: {$namaPelanggan} ({$noHp})\n"
+            . "Jadwal: {$tanggal} pukul {$jam} WIB\n"
+            . "Alasan: {$ketAlasan}";
+
+        $this->kirimWa($this->adminWa(), $pesanAdmin);
+    }
+
+    /**
+     * Pengingat jadwal perawatan hari ini ke Pelanggan.
+     */
+    public function notifikasiPengingatJadwal(Reservasi $reservasi): void
+    {
+        $reservasi->loadMissing(['pelanggan.user', 'pegawai', 'perawatans']);
+
+        $namaPelanggan = $reservasi->pelanggan->nama ?? 'Pelanggan';
+        $noHp          = $reservasi->pelanggan->no_telepon ?? ($reservasi->pelanggan->user->phone ?? '');
+        $tanggal       = \Carbon\Carbon::parse($reservasi->tanggal)->translatedFormat('d F Y');
+        $jam           = substr((string) $reservasi->jam_mulai, 0, 5) . ' - ' . substr((string) $reservasi->jam_selesai, 0, 5) . ' WIB';
+        $terapis       = $reservasi->pegawai->nama ?? '-';
+
+        $pesan = "Halo {$namaPelanggan},\n"
+            . "Mengingatkan jadwal perawatan Anda hari ini di *Azzahra Salon & Spa Muslimah*:\n\n"
+            . "Kode Booking: *{$reservasi->kode_reservasi}*\n"
+            . "Tanggal: {$tanggal}\n"
+            . "Jam: {$jam}\n"
+            . "Terapis: {$terapis}\n"
+            . "Status: {$reservasi->status}\n\n"
+            . "Kami tunggu kedatangan Anda!";
+
+        $this->kirimWa($noHp, $pesan);
+    }
+
+    /**
+     * Kirim ringkasan agenda reservasi hari ini ke WA Admin.
+     */
+    public function notifikasiRingkasanHarianAdmin(int $jumlah, string $daftarRingkas): void
+    {
+        $tanggal = now('Asia/Jakarta')->translatedFormat('d F Y');
+
+        $pesan = "[AGENDA SALON HARI INI - {$tanggal}]\n"
+            . "Total reservasi aktif: *{$jumlah}*\n\n"
+            . $daftarRingkas;
+
+        $this->kirimWa($this->adminWa(), $pesan);
     }
 
     /**

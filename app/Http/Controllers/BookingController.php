@@ -351,6 +351,9 @@ class BookingController extends Controller
             Storage::disk('public')->delete($hasil['buktiLama']);
         }
 
+        $booking->refresh();
+        $this->notifikasi->notifikasiBuktiBayarDiunggah($booking);
+
         $pesan = 'Bukti pembayaran berhasil diunggah. Booking ' . $booking->kode_reservasi . ' sedang menunggu verifikasi dari admin.';
 
         if ($diskon > 0) {
@@ -404,6 +407,8 @@ class BookingController extends Controller
                 'alasan_batal'    => $data['alasan_batal'] ?? null,
                 'dibatalkan_pada' => $sekarang,
             ]);
+
+            $this->notifikasi->notifikasiBookingDibatalkan($b, $data['alasan_batal'] ?? null, false);
 
             return redirect()->route('booking.detail', $b->id)
                 ->with('success', 'Booking ' . $b->kode_reservasi . ' berhasil dibatalkan.');

@@ -176,9 +176,10 @@ class SocialAuthController extends Controller
 
             // forceFill: kolom sosial tidak perlu masuk $fillable.
             $user->forceFill([
-                'name'        => $sosial->getName() ?: Str::before($email, '@'),
-                'email'       => $email,
-                'phone'       => null,
+                'name'              => $sosial->getName() ?: Str::before($email, '@'),
+                'email'             => $email,
+                'email_verified_at' => now(),
+                'phone'             => null,
                 'password'    => Hash::make(Str::random(40)),
                 'role_id'     => 2,
                 'status'      => 'approved',

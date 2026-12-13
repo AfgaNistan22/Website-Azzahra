@@ -55,14 +55,14 @@
                 <form method="POST" action="{{ route('login.process') }}" data-auth-form novalidate>
                     @csrf
 
-                    <div class="au-field @error('email') has-error @enderror" style="--i:3">
-                        <label for="email">Alamat Email</label>
+                    <div class="au-field @error('login') has-error @enderror" style="--i:3">
+                        <label for="login">Email atau Username</label>
                         <div class="au-input">
-                            <i class="fas fa-envelope" aria-hidden="true"></i>
-                            <input type="email" id="email" name="email" value="{{ old('email') }}"
-                                   placeholder="Masukkan alamat email" autocomplete="email" required autofocus>
+                            <i class="fas fa-user" aria-hidden="true"></i>
+                            <input type="text" id="login" name="login" value="{{ old('login') }}"
+                                   placeholder="Masukkan email atau username" autocomplete="username" required autofocus>
                         </div>
-                        @error('email')
+                        @error('login')
                             <small class="au-error"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ $message }}</small>
                         @enderror
                     </div>

@@ -1002,6 +1002,11 @@ class PembayaranController extends Controller
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($buktiLama);
             }
 
+            if ($pembayaran->reservasi) {
+                app(\App\Services\NotifikasiService::class)
+                    ->notifikasiPembayaranDitolak($pembayaran->reservasi, $alasan);
+            }
+
             return redirect()
                 ->back()
                 ->with('success', 'Bukti pembayaran berhasil ditolak. Pelanggan dapat mengunggah bukti pembayaran yang valid.');

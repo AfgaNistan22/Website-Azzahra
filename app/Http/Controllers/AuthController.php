@@ -6,6 +6,8 @@ use App\Http\Requests\ChangePasswordRequest;
 use App\Models\User;
 use App\Models\History;
 use App\Services\PelangganAkun;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -49,11 +51,24 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        $request->merge([
+            'username' => strtolower(trim((string) $request->input('username', ''))),
+            'email'    => strtolower(trim((string) $request->input('email', ''))),
+        ]);
+
         $validated = $request->validate([
             'name' => [
                 'required',
                 'string',
                 'max:255',
+            ],
+            'username' => [
+                'required',
+                'string',
+                'min:3',
+                'max:50',
+                'regex:/^[a-z0-9._-]+$/',
+                'unique:users,username',
             ],
             'email' => [
                 'required',
@@ -73,8 +88,13 @@ class AuthController extends Controller
                 Password::min(8),
             ],
         ], [
-            'name.required' => 'Nama wajib diisi.',
+            'name.required' => 'Nama lengkap wajib diisi.',
             'name.max' => 'Nama maksimal 255 karakter.',
+            'username.required' => 'Username / nama pengguna wajib diisi.',
+            'username.min' => 'Username minimal 3 karakter.',
+            'username.max' => 'Username maksimal 50 karakter.',
+            'username.regex' => 'Username hanya boleh berisi huruf kecil, angka, titik, garis bawah, atau tanda hubung.',
+            'username.unique' => 'Username sudah digunakan.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
@@ -91,6 +111,7 @@ class AuthController extends Controller
                 // Akun yang didaftarkan adalah pelanggan.
                 $user = User::create([
                     'name' => $validated['name'],
+                    'username' => $validated['username'],
                     'email' => $validated['email'],
                     'phone' => $validated['phone'],
                     'password' => Hash::make($validated['password']),
@@ -111,11 +132,15 @@ class AuthController extends Controller
             // Daftarkan juga sebagai pelanggan salon.
             $this->sinkronPelanggan($user);
 
+            // Kirim email verifikasi dan login sementara agar user bisa meminta kirim ulang jika perlu.
+            event(new Registered($user));
+            Auth::login($user);
+
             return redirect()
-                ->route('login')
+                ->route('verification.notice')
                 ->with(
                     'success',
-                    'Pendaftaran berhasil. Silakan login menggunakan akun Anda.'
+                    'Pendaftaran berhasil! Kami telah mengirim tautan verifikasi ke email Anda. Silakan cek kotak masuk atau folder spam.'
                 );
 
         } catch (Throwable $e) {
@@ -139,22 +164,28 @@ class AuthController extends Controller
     }
 
     /**
-     * Proses login pengguna.
+     * Proses login pengguna (mendukung email atau username).
      */
     public function authenticate(Request $request)
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'login'    => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
+        ], [
+            'login.required'    => 'Email atau username wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
+        $loginInput = strtolower(trim($credentials['login']));
+        $loginField = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
         try {
-            if (!Auth::attempt($credentials)) {
+            if (!Auth::attempt([$loginField => $loginInput, 'password' => $credentials['password']])) {
                 return back()
                     ->withErrors([
-                        'email' => 'Email atau password salah.',
+                        'login' => 'Email/username atau password salah.',
                     ])
-                    ->onlyInput('email');
+                    ->onlyInput('login');
             }
 
             $request->session()->regenerate();
@@ -170,9 +201,9 @@ class AuthController extends Controller
 
                 return redirect('/')
                     ->withErrors([
-                        'email' => 'Akun belum disetujui atau tidak aktif.',
+                        'login' => 'Akun belum disetujui atau tidak aktif.',
                     ])
-                    ->onlyInput('email');
+                    ->onlyInput('login');
             }
 
             // Catat aktivitas login.
@@ -185,6 +216,13 @@ class AuthController extends Controller
 
             // Akun lama yang belum punya data pelanggan dibuatkan sekarang.
             $this->sinkronPelanggan($user);
+
+            // Wajib verifikasi email sebelum masuk ke halaman akun.
+            if (! $user->hasVerifiedEmail()) {
+                return redirect()
+                    ->route('verification.notice')
+                    ->with('error', 'Email Anda belum diverifikasi. Silakan klik tautan verifikasi yang telah dikirim ke email Anda.');
+            }
 
             // Admin masuk langsung ke dashboard admin.
             if ($user->isAdmin()) {
@@ -409,5 +447,49 @@ class AuthController extends Controller
                     'Terjadi kesalahan saat mengubah password.'
                 );
         }
+    }
+
+    /**
+     * Tampilkan halaman pemberitahuan verifikasi email.
+     */
+    public function verifyNotice(Request $request)
+    {
+        if ($request->user()->hasVerifiedEmail()) {
+            return $this->redirectByRole();
+        }
+
+        return view('pages.auth.verify-email');
+    }
+
+    /**
+     * Proses verifikasi email dari tautan bertanda tangan.
+     */
+    public function verifyEmail(EmailVerificationRequest $request)
+    {
+        $request->fulfill();
+
+        History::create([
+            'user_name' => $request->user()->name,
+            'aktivitas' => 'Verifikasi Email',
+            'modul'     => 'Auth',
+            'waktu'     => now(),
+        ]);
+
+        return ($request->user()->isAdmin() ? redirect()->route('dashboard') : redirect('/'))
+            ->with('success', 'Email berhasil diverifikasi! Akun Anda kini aktif sepenuhnya.');
+    }
+
+    /**
+     * Kirim ulang email verifikasi.
+     */
+    public function resendVerification(Request $request)
+    {
+        if ($request->user()->hasVerifiedEmail()) {
+            return $this->redirectByRole();
+        }
+
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with('success', 'Tautan verifikasi baru telah dikirim ke email Anda.');
     }
 }

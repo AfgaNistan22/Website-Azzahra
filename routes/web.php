@@ -167,9 +167,24 @@ Route::middleware(['throttle:booking-umum', 'nonadmin'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
 
+    // Verifikasi Email
+    Route::get('/email/verify', [AuthController::class, 'verifyNotice'])
+        ->name('verification.notice');
+
+    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])
+        ->middleware(['throttle:6,1'])
+        ->name('verification.send');
+
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::match(['post', 'put'], '/profile/{id}', [ProfileController::class, 'update'])
         ->name('profile.update');

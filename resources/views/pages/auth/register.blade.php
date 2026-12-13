@@ -55,14 +55,26 @@
                 <form method="POST" action="{{ route('register.store') }}" data-auth-form novalidate>
                     @csrf
 
-                    <div class="au-field @error('name') has-error @enderror" style="--i:3">
-                        <label for="name">Nama Lengkap</label>
-                        <div class="au-input">
-                            <i class="fas fa-user" aria-hidden="true"></i>
-                            <input type="text" id="name" name="name" value="{{ old('name') }}"
-                                   placeholder="Masukkan nama lengkap" autocomplete="name" required>
+                    <div class="au-row">
+                        <div class="au-field @error('name') has-error @enderror" style="--i:3">
+                            <label for="name">Nama Lengkap</label>
+                            <div class="au-input">
+                                <i class="fas fa-user" aria-hidden="true"></i>
+                                <input type="text" id="name" name="name" value="{{ old('name') }}"
+                                       placeholder="Masukkan nama lengkap" autocomplete="name" required>
+                            </div>
+                            @error('name')<small class="au-error"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ $message }}</small>@enderror
                         </div>
-                        @error('name')<small class="au-error"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ $message }}</small>@enderror
+
+                        <div class="au-field @error('username') has-error @enderror" style="--i:3">
+                            <label for="username">Username (Nama Pengguna)</label>
+                            <div class="au-input">
+                                <i class="fas fa-at" aria-hidden="true"></i>
+                                <input type="text" id="username" name="username" value="{{ old('username') }}"
+                                       placeholder="contoh: alya_putri" autocomplete="username" required>
+                            </div>
+                            @error('username')<small class="au-error"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ $message }}</small>@enderror
+                        </div>
                     </div>
 
                     <div class="au-row">
