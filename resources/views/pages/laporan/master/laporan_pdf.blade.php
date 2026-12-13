@@ -3,27 +3,25 @@
 <head>
     <meta charset="utf-8">
     <title>Laporan Master</title>
+    @include('components.pdf-styles')
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 9.5px; color: #3a2a26; }
-        h2 { margin: 0 0 2px; color: #7c1013; font-size: 16px; }
-        .sub { color: #7a6a62; margin-bottom: 12px; }
         .bagian { margin-bottom: 18px; }
-        .bagian h3 { margin: 0 0 4px; padding: 6px 8px; background: #fdf3e2; color: #7c1013; font-size: 12px; }
-        .meta { color: #8a6a2f; margin-bottom: 6px; padding: 0 2px; }
-        table { width: 100%; border-collapse: collapse; }
-        th { background: #fdf6ea; color: #8a6a2f; text-align: left; font-size: 8.5px; text-transform: uppercase; padding: 6px; border-bottom: 1.5px solid #d9ac4f; }
-        td { padding: 5px 6px; border-bottom: 1px solid #ecd9bf; vertical-align: top; }
-        tr:nth-child(even) td { background: #fffdf9; }
+        .bagian h3 { margin: 0 0 6px; padding: 6px 10px; background: #fdf6ea; border-left: 3.5px solid #7c1013; color: #7c1013; font-size: 11.5px; }
         .r { text-align: right; white-space: nowrap; }
-        .total td { font-weight: bold; border-top: 1.5px solid #7c1013; background: #fff0f0; }
         .note { margin-top: 6px; color: #a9781f; font-size: 9px; }
         .pagebreak { page-break-after: always; }
     </style>
 </head>
 <body>
 
-    <h2>Laporan Master</h2>
-    <div class="sub">Azzahra Salon dan Spa Muslimah &middot; Dicetak {{ now()->format('d/m/Y H:i') }}</div>
+    @include('components.pdf-kop', [
+        'pdfJenis' => 'LAPORAN MASTER',
+    ])
+
+    <div class="title">
+        <h3>LAPORAN MASTER DATA</h3>
+        <div class="title-line"></div>
+    </div>
 
     @forelse ($bagian as $b)
 
@@ -54,7 +52,7 @@
 
             @else
 
-                <table>
+                <table class="data kecil">
                     <thead>
                         <tr>
                             <th style="width:28px;">No</th>
@@ -79,7 +77,7 @@
                         @endforelse
 
                         @if (!empty($b['totalKolom']))
-                            <tr class="total">
+                            <tr class="total-row">
                                 <td>Total</td>
                                 @foreach (array_keys($b['kolom']) as $key)
                                     <td class="r">{{ $b['totalKolom'][$key] ?? '' }}</td>

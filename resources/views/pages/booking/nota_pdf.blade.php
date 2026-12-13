@@ -3,104 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <title>Nota Reservasi - {{ $booking->kode_reservasi }}</title>
+    @include('components.pdf-styles')
     <style>
-        body {
-            font-family: DejaVu Sans, sans-serif;
-            font-size: 12px;
-            color: #2c1e22;
-            margin: 0;
-            padding: 20px;
-        }
-        .header {
-            border-bottom: 2px solid #8A1B2E;
-            padding-bottom: 12px;
-            margin-bottom: 18px;
-        }
-        .brand {
-            font-size: 20px;
-            font-weight: bold;
-            color: #8A1B2E;
-            margin: 0;
-        }
-        .subtitle {
-            font-size: 11px;
-            color: #6b555c;
-            margin: 3px 0 0;
-        }
-        .nota-title {
-            font-size: 16px;
-            font-weight: bold;
-            text-align: right;
-            color: #2c1e22;
-        }
-        table.info {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 18px;
-        }
-        table.info td {
-            padding: 5px 4px;
-            vertical-align: top;
-        }
-        table.items {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 18px;
-        }
-        table.items th {
-            background-color: #8A1B2E;
-            color: #ffffff;
-            padding: 8px;
-            text-align: left;
-            font-size: 11px;
-        }
-        table.items td {
-            border-bottom: 1px solid #eadce0;
-            padding: 8px;
-        }
-        .text-right {
-            text-align: right;
-        }
-        .total-row td {
-            font-weight: bold;
-            font-size: 13px;
-            background-color: #fcf7f8;
-            border-top: 2px solid #8A1B2E;
-        }
-        .badge {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: bold;
-            background-color: #f3e4e9;
-            color: #8A1B2E;
-        }
-        .footer {
-            margin-top: 28px;
-            border-top: 1px dashed #d6c3c9;
-            padding-top: 12px;
-            font-size: 10.5px;
-            color: #6b555c;
-            text-align: center;
-        }
+        table.info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+        table.info td { padding: 5px 4px; vertical-align: top; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 9.5px; font-weight: bold; background-color: #f3e4e9; color: #7c1013; }
+        .nota-note { margin-top: 22px; border-top: 1px dashed #d6c3c9; padding-top: 12px; font-size: 10px; color: #6b555c; text-align: center; }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <table style="width:100%;">
-            <tr>
-                <td>
-                    <p class="brand">AZZAHRA SALON &amp; SPA MUSLIMAH</p>
-                    <p class="subtitle">Muslimah Beauty &amp; Relaxation | WA Admin: 082136438154</p>
-                </td>
-                <td class="nota-title">
-                    NOTA RESERVASI<br>
-                    <span style="font-size: 12px; color: #8A1B2E;">{{ $booking->kode_reservasi }}</span>
-                </td>
-            </tr>
-        </table>
+    @include('components.pdf-kop', [
+        'pdfJenis' => 'NOTA RESERVASI',
+        'pdfKode'  => $booking->kode_reservasi,
+    ])
+
+    <div class="title">
+        <h3>NOTA RESERVASI LAYANAN</h3>
+        <div class="title-line"></div>
     </div>
 
     <table class="info">
@@ -124,7 +44,7 @@
         </tr>
     </table>
 
-    <table class="items">
+    <table class="data">
         <thead>
             <tr>
                 <th style="width: 8%;">No</th>
@@ -168,7 +88,7 @@
         </tbody>
     </table>
 
-    <div class="footer">
+    <div class="nota-note">
         Nota ini diterbitkan secara resmi oleh sistem Azzahra Salon &amp; Spa Muslimah pada {{ now('Asia/Jakarta')->format('d/m/Y H:i') }} WIB.<br>
         Simpan kode booking <strong>{{ $booking->kode_reservasi }}</strong> untuk keperluan konfirmasi kedatangan.
     </div>
