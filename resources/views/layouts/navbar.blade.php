@@ -144,14 +144,14 @@
                 <a class="dropdown-item elite-item"
                    href="{{ url('/profile') }}">
                     <i class="fas fa-user fa-sm fa-fw mr-2"></i>
-                    Profile
+                    Profil Saya
                 </a>
 
                 {{-- Ubah Password --}}
                 <a class="dropdown-item elite-item"
                    href="{{ url('/change') }}">
                     <i class="fas fa-key fa-sm fa-fw mr-2"></i>
-                    Ubah Password
+                    Ubah Kata Sandi
                 </a>
 
                 {{-- Kelola Akun User (khusus admin) --}}
@@ -187,7 +187,7 @@
                    class="dropdown-item elite-item elite-item-danger"
                    onclick="confirmLogout(event)">
                     <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2"></i>
-                    Logout
+                    Keluar
                 </a>
 
             </div>
@@ -196,9 +196,6 @@
 
     </ul>
 </nav>
-
-{{-- SweetAlert2 --}}
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <style>
 /* =========================================================

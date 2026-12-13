@@ -58,9 +58,24 @@
 
                     const pesan = [];
                     const elements = form.querySelectorAll('input, select, textarea');
+                    let firstInvalid = null;
 
                     elements.forEach(function (el) {
-                        if (!el.willValidate || el.checkValidity()) return;
+                        if (!el.willValidate || el.checkValidity()) {
+                            el.classList.remove('is-invalid');
+                            return;
+                        }
+
+                        if (!firstInvalid) firstInvalid = el;
+                        el.classList.add('is-invalid');
+
+                        const clearInvalid = function () {
+                            if (el.checkValidity()) {
+                                el.classList.remove('is-invalid');
+                            }
+                        };
+                        el.addEventListener('input', clearInvalid, { once: true });
+                        el.addEventListener('change', clearInvalid, { once: true });
 
                         let label = '';
                         if (el.id) {
@@ -91,9 +106,15 @@
                             html: unik.join('<br>'),
                             confirmButtonColor: '#64172D',
                             confirmButtonText: 'OK'
+                        }).then(function () {
+                            if (firstInvalid && typeof firstInvalid.focus === 'function') {
+                                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                firstInvalid.focus();
+                            }
                         });
                     } else {
                         alert(unik.join('\n'));
+                        if (firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus();
                     }
                 }
             }, true);

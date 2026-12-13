@@ -137,7 +137,7 @@
                        name="cari"
                        class="jt-input"
                        value="{{ $pencarian }}"
-                       placeholder="Cari terapis, pelanggan, perawatan"
+                       placeholder="Cari nama terapis"
                        aria-label="Cari jadwal">
             </div>
 
@@ -313,7 +313,7 @@
                             ? Carbon::parse($tanggalDipilih)->translatedFormat('l, d F Y')
                             : 'Daftar reservasi bulan ini' }}
                     </h3>
-                    <p>Rincian reservasi dan terapis yang bertugas</p>
+                    <p>Rincian jadwal terapis yang sudah terisi</p>
                 </div>
 
                 <div class="jt-detail-tools">
@@ -341,8 +341,6 @@
                             <tr>
                                 <th>Waktu</th>
                                 <th>Terapis</th>
-                                <th>Pelanggan</th>
-                                <th>Perawatan</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -363,15 +361,6 @@
                                         <span class="jt-person">
                                             {{ $item->pegawai->nama ?? 'Belum ditentukan' }}
                                         </span>
-                                    </td>
-
-                                    <td data-label="Pelanggan">
-                                        {{ $item->pelanggan->nama ?? '-' }}
-                                    </td>
-
-                                    <td data-label="Perawatan">
-                                        {{ $item->perawatans->pluck('nama')->join(', ')
-                                            ?: ($item->perawatan->nama ?? '-') }}
                                     </td>
 
                                     <td data-label="Status">

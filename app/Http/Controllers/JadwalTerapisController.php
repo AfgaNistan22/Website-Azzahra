@@ -32,10 +32,7 @@ class JadwalTerapisController extends Controller
 
         $query = Reservasi::query()
             ->with([
-                'pelanggan',
                 'pegawai',
-                'perawatan',
-                'perawatans',
             ])
             ->whereBetween('tanggal', [
                 $awalBulan->toDateString(),
@@ -50,21 +47,10 @@ class JadwalTerapisController extends Controller
                     ]);
             });
 
-        // Pencarian nama terapis, pelanggan, atau layanan
+        // Pencarian hanya berdasarkan nama terapis (menjaga privasi pelanggan)
         if ($pencarian !== '') {
-            $query->where(function ($q) use ($pencarian) {
-                $q->whereHas('pegawai', function ($sub) use ($pencarian) {
-                    $sub->where('nama', 'like', "%{$pencarian}%");
-                })
-                ->orWhereHas('pelanggan', function ($sub) use ($pencarian) {
-                    $sub->where('nama', 'like', "%{$pencarian}%");
-                })
-                ->orWhereHas('perawatan', function ($sub) use ($pencarian) {
-                    $sub->where('nama', 'like', "%{$pencarian}%");
-                })
-                ->orWhereHas('perawatans', function ($sub) use ($pencarian) {
-                    $sub->where('nama', 'like', "%{$pencarian}%");
-                });
+            $query->whereHas('pegawai', function ($sub) use ($pencarian) {
+                $sub->where('nama', 'like', "%{$pencarian}%");
             });
         }
 

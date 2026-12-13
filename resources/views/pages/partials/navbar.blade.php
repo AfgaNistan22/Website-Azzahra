@@ -226,7 +226,7 @@
                    aria-haspopup="true"
                    aria-expanded="false"
                    aria-controls="menuTentang">
-                    Tentang kami
+                    Tentang Kami
                     <i class="fas fa-chevron-down nav-dropdown-caret" aria-hidden="true"></i>
                 </a>
 
@@ -245,7 +245,7 @@
                        class="nav-dropdown-item {{ request()->routeIs('kontak', 'kontak.*') ? 'active' : '' }}">
                         <span class="nav-dropdown-icon"><i class="fas fa-phone-alt"></i></span>
                         <span class="nav-dropdown-text">
-                            <strong>Kontak kami</strong>
+                            <strong>Kontak Kami</strong>
                             <small>Hubungi kami lewat telepon atau WhatsApp</small>
                         </span>
                     </a>
@@ -305,7 +305,7 @@
                            class="nav-dropdown-item {{ request()->routeIs('booking.saya*', 'booking.detail', 'booking.pembayaran*') ? 'active' : '' }}">
                             <span class="nav-dropdown-icon"><i class="fas fa-calendar-check"></i></span>
                             <span class="nav-dropdown-text">
-                                <strong>Bookingan Saya</strong>
+                                <strong>Booking Saya</strong>
                                 <small>Booking terdekat Anda</small>
                             </span>
                         </a>

@@ -23,21 +23,25 @@
                 </div>
 
                 <div class="footer-socials">
-                    <a href="#" class="footer-social"
-                       aria-label="Instagram" title="Instagram">
-                        <i class="fab fa-instagram"></i>
-                    </a>
-
-                    <a href="#" class="footer-social"
-                       aria-label="Facebook" title="Facebook">
-                        <i class="fab fa-facebook-f"></i>
-                    </a>
-
-                    <a href="https://wa.me/6281226511910"
+                    <a href="https://www.instagram.com/azzahraspamuslimah/"
                        class="footer-social"
                        target="_blank"
                        rel="noopener noreferrer"
-                       aria-label="WhatsApp" title="WhatsApp">
+                       aria-label="Instagram Azzahra" title="Instagram @azzahraspamuslimah">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+
+                    <a href="{{ route('kontak') }}"
+                       class="footer-social"
+                       aria-label="Kontak Kami" title="Kontak Kami">
+                        <i class="fas fa-headset"></i>
+                    </a>
+
+                    <a href="https://wa.me/6281246771771"
+                       class="footer-social"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="WhatsApp" title="WhatsApp Admin">
                         <i class="fab fa-whatsapp"></i>
                     </a>
                 </div>
@@ -56,19 +60,19 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#layanan">
+                        <a href="{{ route('perawatan-layanan.index') }}">
                             <i class="fas fa-angle-right"></i>
                             Layanan
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#about">
+                        <a href="{{ route('sejarah') }}">
                             <i class="fas fa-angle-right"></i>
                             Tentang Kami
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#testimonial">
+                        <a href="{{ route('testimoni.index') }}">
                             <i class="fas fa-angle-right"></i>
                             Testimoni
                         </a>
@@ -135,10 +139,10 @@
                         </span>
                         <div>
                             <small>Telepon / WhatsApp</small>
-                            <a href="https://wa.me/6281226511910"
+                            <a href="https://wa.me/6281246771771"
                                target="_blank"
                                rel="noopener noreferrer">
-                                (+62) 812-2651-1910
+                                (+62) 812-4677-1771
                             </a>
                         </div>
                     </li>
@@ -178,7 +182,7 @@
 </footer>
 
 {{-- FLOATING WHATSAPP --}}
-<a href="https://wa.me/6281226511910"
+<a href="https://wa.me/6281246771771"
    class="azzahra-whatsapp"
    target="_blank"
    rel="noopener noreferrer"

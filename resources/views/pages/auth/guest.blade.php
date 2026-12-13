@@ -32,6 +32,26 @@
         html, body {
             overflow-x: hidden;
             max-width: 100%;
+            scroll-behavior: smooth;
+        }
+
+        /* Polyfill utilitas spasi Bootstrap 4 agar ikon tetap rapi di Bootstrap 5 */
+        .mr-1 { margin-right: 0.25rem !important; }
+        .mr-2 { margin-right: 0.5rem !important; }
+        .mr-3 { margin-right: 1rem !important; }
+        .ml-1 { margin-left: 0.25rem !important; }
+        .ml-2 { margin-left: 0.5rem !important; }
+
+        /* Animasi transisi halus pada elemen interaktif publik */
+        .azzahra-whatsapp,
+        .azzahra-top-btn,
+        .footer-social {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background-color 0.25s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html, body { scroll-behavior: auto; }
+            .azzahra-whatsapp, .azzahra-top-btn, .footer-social { transition: none; }
         }
 
         /* Mengurangi ruang kosong berlebih di sisi kiri & kanan pada layar lebar */

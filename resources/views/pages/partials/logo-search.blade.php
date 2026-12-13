@@ -7,7 +7,7 @@
             <img
                 src="{{ asset('template/img/logoicon.png') }}"
                 alt="Logo Azzahra Salon & Spa Muslimah"
-                onerror="this.onerror=null; this.src='{{ asset('template/img/service-default.jpg') }}';"
+                onerror="this.onerror=null; this.src='{{ asset('template/img/service-default.png') }}';"
             >
 
             <div class="brand-text">

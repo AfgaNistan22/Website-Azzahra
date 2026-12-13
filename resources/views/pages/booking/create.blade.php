@@ -289,8 +289,8 @@
                         @enderror
 
                         <div class="info-box-elite mb-4">
-                            <i class="fas fa-info-circle mr-1"></i>
-                            Kamu dapat memilih lebih dari satu perawatan.
+                            <i class="fas fa-info-circle me-1"></i>
+                            Anda dapat memilih lebih dari satu perawatan.
                             Total durasi dan harga akan dihitung otomatis.
                         </div>
 
@@ -403,7 +403,7 @@
                                                         </div>
 
                                                         <div class="treatment-price">
-                                                            Rp{{ number_format($item->harga, 0, ',', '.') }}
+                                                            Rp {{ number_format($item->harga, 0, ',', '.') }}
                                                         </div>
 
                                                     </div>

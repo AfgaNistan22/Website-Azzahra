@@ -136,7 +136,7 @@
                                     </div>
 
                                     <span class="treatment-price-elite">
-                                        Rp{{ number_format($item->harga,0,',','.') }}
+                                        Rp {{ number_format($item->harga,0,',','.') }}
                                     </span>
 
                                 </div>

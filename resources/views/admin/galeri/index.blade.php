@@ -165,7 +165,7 @@
     {{-- ================= UNGGAH ================= --}}
     <div class="gla-card">
         <div class="gla-card-head">
-            <h2><i class="fas fa-cloud-upload-alt mr-2 me-2"></i>Tambah foto</h2>
+            <h2><i class="fas fa-cloud-upload-alt mr-2"></i>Tambah foto</h2>
             <small>Boleh banyak sekaligus</small>
         </div>
 
@@ -228,7 +228,7 @@
     <div class="gla-card">
         <div class="gla-card-head">
             <div class="d-flex align-items-center flex-wrap gap-2">
-                <h2><i class="fas fa-th-large mr-2 me-2"></i>Semua foto</h2>
+                <h2><i class="fas fa-th-large mr-2"></i>Semua foto</h2>
                 <small>{{ $galeri->total() }} foto</small>
             </div>
 

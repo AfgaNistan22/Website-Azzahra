@@ -314,7 +314,7 @@
                                                             </div>
 
                                                             <div class="treatment-price">
-                                                                Rp{{ number_format($item->harga, 0, ',', '.') }}
+                                                                Rp {{ number_format($item->harga, 0, ',', '.') }}
                                                             </div>
 
                                                         </div>

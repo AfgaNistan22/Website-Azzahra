@@ -104,18 +104,18 @@
 
                             <a class="ph-item" role="menuitem" href="{{ $profileUrl }}">
                                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                                <span>Profil saya</span>
+                                <span>Profil Saya</span>
                             </a>
 
                             <a class="ph-item" role="menuitem" href="{{ $passwordUrl }}">
                                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                                <span>Ubah password</span>
+                                <span>Ubah Kata Sandi</span>
                             </a>
 
                             @if ($isAdmin)
                                 <a class="ph-item" role="menuitem" href="{{ $dashboardUrl }}">
                                     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                                    <span>Dashboard admin</span>
+                                    <span>Dashboard Admin</span>
                                 </a>
                             @endif
                         </div>

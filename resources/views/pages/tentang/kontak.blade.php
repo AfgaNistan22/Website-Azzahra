@@ -117,7 +117,7 @@
             {{-- percakapan animasi --}}
             <div class="kt-chat" aria-hidden="true">
                 <div class="kt-bubble is-salon"><b>Azzahra</b>Halo kak! 👋 Selamat datang di Azzahra Salon &amp; Spa.</div>
-                <div class="kt-bubble is-user">Mau tanya paket perawatan dong ?</div>
+                <div class="kt-bubble is-user">Mau tanya paket perawatan dong?</div>
                 <div class="kt-bubble is-salon"><b>Azzahra</b>Siap kak! Mau facial, creambath, atau spa? 💆‍♀️</div>
                 <div class="kt-typing"><i></i><i></i><i></i></div>
             </div>

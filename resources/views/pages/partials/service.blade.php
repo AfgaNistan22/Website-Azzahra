@@ -92,7 +92,7 @@
                             <li><i class="fa-solid fa-circle-check"></i> Perawatan oleh terapis profesional</li>
                         </ul>
 
-                        <a href="{{ auth()->check() ? (\Illuminate\Support\Facades\Route::has('perawatan-layanan.index') ? route('perawatan-layanan.index') : '#') : route('login') }}"
+                        <a href="{{ \Illuminate\Support\Facades\Route::has('booking.create') ? route('booking.create') : route('login') }}"
                            class="pm-btn">
                             Booking Sekarang
                             <span class="pm-btn-arrow"><i class="fa-solid fa-arrow-right"></i></span>

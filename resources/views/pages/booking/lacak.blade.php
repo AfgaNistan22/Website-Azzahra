@@ -313,14 +313,14 @@
                                             <span class="lk-chip"><i class="fas fa-xmark"></i> {{ $qty }}</span>
                                         </div>
                                     </div>
-                                    <div class="lk-item-price">Rp{{ number_format($harga * $qty, 0, ',', '.') }}</div>
+                                    <div class="lk-item-price">Rp {{ number_format($harga * $qty, 0, ',', '.') }}</div>
                                 </div>
                             @endforeach
                         </div>
 
                         <div class="lk-total">
                             <span>Total</span>
-                            <strong>Rp{{ number_format($total, 0, ',', '.') }}</strong>
+                            <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong>
                         </div>
                     @endif
 

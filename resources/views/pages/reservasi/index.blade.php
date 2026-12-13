@@ -45,35 +45,7 @@
     </div>
 
 
-    {{-- =========================================================
-        ALERT
-    ========================================================== --}}
-    @if(session('success'))
-
-        <div class="modern-alert-elite alert-success-elite mb-4">
-            <div class="alert-icon-elite"><i class="fas fa-check"></i></div>
-            <div class="alert-content-elite">
-                <strong>Berhasil</strong>
-                <span>{{ session('success') }}</span>
-            </div>
-            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-        </div>
-
-    @endif
-
-
-    @if(session('error'))
-
-        <div class="modern-alert-elite alert-danger-elite mb-4">
-            <div class="alert-icon-elite"><i class="fas fa-exclamation"></i></div>
-            <div class="alert-content-elite">
-                <strong>Terjadi Kesalahan</strong>
-                <span>{{ session('error') }}</span>
-            </div>
-            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-        </div>
-
-    @endif
+    {{-- Notifikasi sukses/error ditangani terpusat oleh components.pesan (SweetAlert2) --}}
 
 
     {{-- =========================================================

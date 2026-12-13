@@ -160,7 +160,7 @@
                 </a>
 
 
-                {{-- AKUN USER / NASABAH --}}
+                {{-- AKUN USER / PELANGGAN --}}
 
                 <a href="{{ route('users.index') }}"
                    class="submenu-link {{ request()->is('users*') ? 'submenu-active' : '' }}">

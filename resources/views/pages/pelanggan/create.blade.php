@@ -326,7 +326,7 @@
                                     <i class="fas fa-user"></i>
                                 </div>
 
-                                <img id="previewFoto" src="" style="display:none;">
+                                <img id="previewFoto" src="" alt="Pratinjau foto pelanggan" style="display:none;">
 
                                 <label for="foto" class="photo-overlay-elite">
                                     <i class="fas fa-camera"></i>

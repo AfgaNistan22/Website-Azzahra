@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
 
@@ -15,7 +15,7 @@
         TITLE
     ========================================================== --}}
 
-    <title>Azzahra - Dashboard</title>
+    <title>@yield('title', 'Dashboard') - Azzahra Salon &amp; Spa</title>
 
 
     {{-- =========================================================
@@ -58,7 +58,7 @@
     ========================================================== --}}
 
     <link
-        href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900"
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
 
@@ -201,6 +201,46 @@
 
             vertical-align: middle;
 
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | ANIMASI HALUS ADMIN
+        |--------------------------------------------------------------------------
+        */
+
+        @keyframes adminFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #content .container-fluid {
+            animation: adminFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .card,
+        .modern-card-elite,
+        .summary-card-elite,
+        .modern-stat-card {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #content .container-fluid {
+                animation: none;
+            }
+            .card,
+            .modern-card-elite,
+            .summary-card-elite,
+            .modern-stat-card {
+                transition: none;
+            }
         }
 
 

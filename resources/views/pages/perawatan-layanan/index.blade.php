@@ -191,7 +191,7 @@
 
                                 <div class="ly-price-box">
                                     <small>Harga perawatan</small>
-                                    <strong>Rp{{ number_format($item->harga, 0, ',', '.') }}</strong>
+                                    <strong>Rp {{ number_format($item->harga, 0, ',', '.') }}</strong>
                                 </div>
                             </div>
 

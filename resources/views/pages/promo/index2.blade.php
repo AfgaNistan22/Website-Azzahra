@@ -79,7 +79,7 @@
             <div class="pr-head bkl-reveal">
                 <span class="bkl-kicker">Penawaran</span>
                 <h2 class="pr-title">Promo yang sedang berlangsung</h2>
-                <p class="pr-sub">{{ $promo->count() }} promo aktif siap kamu nikmati.</p>
+                <p class="pr-sub">{{ $promo->count() }} promo aktif siap Anda nikmati.</p>
             </div>
 
             <div class="pr-grid">
@@ -94,7 +94,7 @@
                         if (!empty($item->diskon_persen)) {
                             $label = (float) $item->diskon_persen . '% OFF';
                         } elseif (!empty($item->diskon_nominal)) {
-                            $label = 'Hemat Rp' . number_format($item->diskon_nominal, 0, ',', '.');
+                            $label = 'Hemat Rp ' . number_format($item->diskon_nominal, 0, ',', '.');
                         } else {
                             $label = 'PROMO';
                         }

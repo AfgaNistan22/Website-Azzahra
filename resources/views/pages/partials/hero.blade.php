@@ -2,8 +2,8 @@
     use Illuminate\Support\Facades\Route;
 
     $urlLayanan = Route::has('perawatan-layanan.index') ? route('perawatan-layanan.index') : '#tentang';
-    $urlBooking = auth()->check()
-        ? $urlLayanan
+    $urlBooking = Route::has('booking.create')
+        ? route('booking.create')
         : (Route::has('login') ? route('login') : '#');
 @endphp
 

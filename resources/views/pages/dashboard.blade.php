@@ -2101,8 +2101,61 @@
 
     }
 
+    /* Animasi interaktif tambahan untuk tabel & ikon header */
+    @keyframes headerLogoFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+
+    .dashboard-header .header-icon img {
+        animation: headerLogoFloat 4s ease-in-out infinite;
+    }
+
+    .modern-table tbody tr {
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dashboard-header,
+        .modern-stat-card,
+        .modern-card,
+        .feature-card,
+        .dashboard-header .header-icon img {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+
     </style>
 
+    @endpush
+
+    @push('scripts')
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        document.querySelectorAll('.modern-stat-card .stat-content h3').forEach(function (el) {
+            var raw = el.textContent.trim();
+            if (!/^\d+$/.test(raw)) return;
+            var target = parseInt(raw, 10);
+            if (target <= 0) return;
+
+            var duration = 700;
+            var start = null;
+            el.textContent = '0';
+
+            function tick(ts) {
+                if (!start) start = ts;
+                var progress = Math.min((ts - start) / duration, 1);
+                var eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(target * eased).toLocaleString('id-ID');
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        });
+    });
+    </script>
     @endpush
 
     @endsection
