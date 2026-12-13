@@ -574,12 +574,16 @@
                                         <input type="time"
                                             name="jam_mulai"
                                             id="jam_mulai"
-                                            value="{{ old('jam_mulai', '09:00:00') }}"
-                                            step="1"
-                                            min="09:00:00"
-                                            max="17:00:00"
+                                            value="{{ old('jam_mulai', '09:00') }}"
+                                            min="09:00"
+                                            max="17:00"
                                             class="form-control-elite @error('jam_mulai') is-invalid @enderror"
                                             required>
+                                    </div>
+                                    <div class="d-flex justify-content-end gap-2 mt-1">
+                                        <button type="button" class="btn btn-sm btn-link p-0 text-muted" style="font-size:12px; text-decoration:none;" onclick="document.getElementById('jam_mulai').value=''; document.getElementById('jam_mulai').dispatchEvent(new Event('change'));">Clear</button>
+                                        <span class="text-muted" style="font-size:12px;">&middot;</span>
+                                        <button type="button" class="btn btn-sm btn-link p-0" style="font-size:12px; color:#64172D; font-weight:600; text-decoration:none;" onclick="const d=new Date(); const hh=String(d.getHours()).padStart(2,'0'); const mm=String(d.getMinutes()).padStart(2,'0'); const el=document.getElementById('jam_mulai'); el.value=hh+':'+mm; el.dispatchEvent(new Event('change'));">Sekarang</button>
                                     </div>
 
                                     @error('jam_mulai')
