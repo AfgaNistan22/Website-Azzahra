@@ -598,17 +598,6 @@
                                         </a>
                                     @endif
 
-                                    @if (!empty($linkNotaWa))
-                                        <a href="{{ $linkNotaWa }}"
-                                           target="_blank"
-                                           rel="noopener"
-                                           class="bkl-btn bkl-btn-line"
-                                           style="border-color:#25D366; color:#128C7E;">
-                                            <i class="fab fa-whatsapp" aria-hidden="true"></i>
-                                            Kirim Nota ke WhatsApp
-                                        </a>
-                                    @endif
-
                                     @if (\Illuminate\Support\Facades\Route::has('booking.konfirmasi'))
                                         <form action="{{ route('booking.konfirmasi', $booking->id) }}"
                                               method="POST"
