@@ -53,8 +53,8 @@ class NotifikasiService
         }
 
         $waUrl = 'https://wa.me/' . $nomor . '?text=' . rawurlencode($pesan);
-        $token = env('WHATSAPP_API_TOKEN');
-        $apiUrl = env('WHATSAPP_API_URL', 'https://api.fonnte.com/send');
+        $token = config('salon.whatsapp_api_token');
+        $apiUrl = config('salon.whatsapp_api_url', 'https://api.fonnte.com/send');
 
         $terkirimApi = false;
 
@@ -98,8 +98,8 @@ class NotifikasiService
         }
 
         $smsUrl = 'sms:+' . $nomor . '?body=' . rawurlencode($pesan);
-        $apiUrl = env('SMS_API_URL');
-        $apiKey = env('SMS_API_KEY');
+        $apiUrl = config('salon.sms_api_url');
+        $apiKey = config('salon.sms_api_key');
 
         $terkirimApi = false;
 
@@ -178,6 +178,52 @@ class NotifikasiService
             'wa_pelanggan'  => $waPelanggan,
             'sms_pelanggan' => $smsPelanggan,
             'wa_admin'      => $waAdmin,
+        ];
+    }
+
+    /**
+     * Notifikasi saat Admin mengonfirmasi pembayaran (Lunas) & reservasi (Dikonfirmasi):
+     * Mengirimkan Nota resmi + status berhasil via WhatsApp dan SMS ke pelanggan.
+     */
+    public function notifikasiPembayaranDikonfirmasi(Reservasi $reservasi): array
+    {
+        $reservasi->loadMissing(['pelanggan.user', 'pegawai', 'perawatans', 'pembayaran']);
+
+        $namaPelanggan = $reservasi->pelanggan->nama ?? 'Pelanggan';
+        $noHp          = $reservasi->pelanggan->no_telepon ?? ($reservasi->pelanggan->user->phone ?? '');
+        $tanggal       = \Carbon\Carbon::parse($reservasi->tanggal)->translatedFormat('d F Y');
+        $jam           = substr((string) $reservasi->jam_mulai, 0, 5) . ' - ' . substr((string) $reservasi->jam_selesai, 0, 5) . ' WIB';
+        $terapis       = $reservasi->pegawai->nama ?? '-';
+        $total         = number_format((int) ($reservasi->pembayaran->jumlah ?? 0), 0, ',', '.');
+        $linkNota      = route('booking.nota.pdf', $reservasi->id);
+
+        $daftarLayanan = $reservasi->perawatans->map(function ($p) {
+            $qty = (int) ($p->pivot->jumlah ?? 1);
+            return "- {$p->nama}" . ($qty > 1 ? " (x{$qty})" : '');
+        })->implode("\n");
+
+        $pesanWa = "*PEMBAYARAN DIVERIFIKASI & RESERVASI DIKONFIRMASI*\n"
+            . "Halo {$namaPelanggan},\n"
+            . "Pembayaran Anda telah diverifikasi oleh Admin Azzahra Salon & Spa Muslimah.\n\n"
+            . "*NOTA RESMI RESERVASI*\n"
+            . "----------------------------------------\n"
+            . "Kode Booking : *{$reservasi->kode_reservasi}*\n"
+            . "Tanggal      : {$tanggal}\n"
+            . "Jam          : {$jam}\n"
+            . "Terapis      : {$terapis}\n"
+            . "Status       : *LUNAS & DIKONFIRMASI*\n"
+            . "----------------------------------------\n"
+            . "Layanan:\n{$daftarLayanan}\n"
+            . "----------------------------------------\n"
+            . "Total Dibayar: *Rp {$total}*\n"
+            . "Unduh Nota PDF: {$linkNota}\n\n"
+            . "Kami tunggu kedatangan Anda sesuai jadwal. Terima kasih!";
+
+        $pesanSms = "Azzahra Salon: Pembayaran {$reservasi->kode_reservasi} LUNAS & DIKONFIRMASI ({$tanggal}, {$jam}). Total Rp {$total}. Terima kasih!";
+
+        return [
+            'wa_pelanggan'  => $this->kirimWa($noHp, $pesanWa),
+            'sms_pelanggan' => $this->kirimSms($noHp, $pesanSms),
         ];
     }
 

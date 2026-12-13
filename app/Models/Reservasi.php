@@ -21,12 +21,16 @@ class Reservasi extends Model
         'jam_mulai',
         'jam_selesai',
         'status',
+        'sumber',
+        'alasan_batal',
+        'dibatalkan_pada',
         'catatan',
     ];
 
 
     protected $casts = [
         'tanggal' => 'date',
+        'dibatalkan_pada' => 'datetime',
     ];
 
 

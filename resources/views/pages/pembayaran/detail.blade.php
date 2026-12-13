@@ -430,7 +430,7 @@
                                 <div class="col-md-5 text-center mb-3 mb-md-0">
                                     @php
                                         $ext = strtolower(pathinfo($data->bukti_bayar, PATHINFO_EXTENSION));
-                                        $fileUrl = \Illuminate\Support\Facades\Storage::url($data->bukti_bayar);
+                                        $fileUrl = route('pembayaran.bukti', $data->id);
                                     @endphp
 
                                     @if(in_array($ext, ['jpg', 'jpeg', 'png', 'webp']))

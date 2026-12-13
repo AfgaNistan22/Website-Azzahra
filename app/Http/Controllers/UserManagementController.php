@@ -110,7 +110,7 @@ class UserManagementController extends Controller
         }
 
         $request->validate([
-            'status' => ['required', 'in:approved,pending,rejected'],
+            'status' => ['required', 'in:approved,submitted,rejected'],
         ]);
 
         $user->update([

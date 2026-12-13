@@ -163,32 +163,38 @@ class BookingController extends Controller
 
     /**
      * GET /booking/lacak
-     * Form memakai method GET, jadi pencarian dilakukan di sini.
-     * Tanpa parameter kode + nomor WhatsApp, hanya form yang tampil.
+     * Hanya menampilkan form pencarian (pencarian diproses lewat POST /booking/lacak
+     * agar nomor WhatsApp tidak terekspos di URL dan rate limiter 5/menit berlaku).
      */
-    public function lacakForm(Request $request)
+    public function lacakForm()
     {
         $this->sinkronBookingKedaluwarsa();
 
-        $booking = null;
-        $kode    = trim((string) $request->input('kode'));
+        return view('pages.booking.lacak', [
+            'booking' => null,
+            'kode'    => '',
+        ]);
+    }
 
-        if ($request->filled('kode') && $request->filled('no_whatsapp')) {
-            $booking = $this->cariBooking($kode, (string) $request->input('no_whatsapp'));
+    /** POST /booking/lacak : cari booking berdasarkan kode + nomor WhatsApp */
+    public function lacak(Request $request)
+    {
+        $this->sinkronBookingKedaluwarsa();
 
-            // Pulihkan akses tamu ke booking ini (supaya detail & pembayaran bisa dibuka)
-            if ($booking) {
-                $this->catatAksesTamu($request, $booking);
-            }
+        $validated = $request->validate([
+            'kode'        => ['required', 'string', 'max:50'],
+            'no_whatsapp' => ['required', 'string', 'max:25'],
+        ]);
+
+        $kode    = trim($validated['kode']);
+        $booking = $this->cariBooking($kode, $validated['no_whatsapp']);
+
+        // Pulihkan akses tamu ke booking ini (supaya detail & pembayaran bisa dibuka)
+        if ($booking) {
+            $this->catatAksesTamu($request, $booking);
         }
 
         return view('pages.booking.lacak', compact('booking', 'kode'));
-    }
-
-    /** POST /booking/lacak : memakai logika yang sama dengan lacakForm */
-    public function lacak(Request $request)
-    {
-        return $this->lacakForm($request);
     }
 
 
@@ -278,7 +284,7 @@ class BookingController extends Controller
         $path = null;
 
         try {
-            $path = $request->file('bukti_bayar')->store('bukti_pembayaran', 'public');
+            $path = $request->file('bukti_bayar')->store('bukti_pembayaran', 'local');
 
             // Rincian saluran (mis. nama bank) disimpan di catatan karena kolom metode berupa enum
             $catatan = trim('Via ' . $metode->metode . '. ' . ($validated['catatan'] ?? ''));
@@ -319,7 +325,7 @@ class BookingController extends Controller
         } catch (\Throwable $e) {
             // Transaksi dibatalkan, jadi file yang baru diunggah tidak boleh tertinggal
             if ($path) {
-                Storage::disk('public')->delete($path);
+                Storage::disk('local')->delete($path);
             }
 
             Log::error('Gagal menyimpan bukti pembayaran: ' . $e->getMessage(), [
@@ -334,13 +340,14 @@ class BookingController extends Controller
 
         // Ada permintaan lain yang sudah memproses pembayaran ini lebih dulu
         if (empty($hasil['diproses'])) {
-            Storage::disk('public')->delete($path);
+            Storage::disk('local')->delete($path);
 
             return redirect()->route('booking.detail', $booking->id)
                 ->with('error', 'Pembayaran untuk booking ini sudah diproses.');
         }
 
         if (! empty($hasil['buktiLama'])) {
+            Storage::disk('local')->delete($hasil['buktiLama']);
             Storage::disk('public')->delete($hasil['buktiLama']);
         }
 

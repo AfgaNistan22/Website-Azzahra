@@ -30,28 +30,18 @@ use App\Http\Controllers\RiwayatReservasiController;
 use App\Http\Controllers\HalamanPublikController;
 use App\Http\Controllers\TestimoniController;
 use App\Http\Controllers\UserManagementController;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
+use App\Http\Controllers\WhatsAppBotController;
 use Illuminate\Support\Facades\Route;
-
-// ==================================================
-// PEMBATAS PERMINTAAN BOOKING
-// Cadangan agar route tetap jalan walau AppServiceProvider belum termuat.
-// Bila limiter yang sama sudah didaftarkan di AppServiceProvider, blok ini
-// cukup dihapus. Jangan pakai php artisan route:cache selama blok ini ada,
-// karena kode di file route tidak dijalankan saat route di-cache.
-// ==================================================
-
-RateLimiter::for('booking-umum', fn (Request $request) => Limit::perMinute(60)->by('umum|' . $request->ip()));
-RateLimiter::for('booking-simpan', fn (Request $request) => Limit::perMinute(6)->by('simpan|' . $request->ip()));
-RateLimiter::for('booking-lacak', fn (Request $request) => Limit::perMinute(5)->by('lacak|' . $request->ip()));
 
 
 // ==================================================
 // AUTH
 // Tidak memerlukan login
 // ==================================================
+
+Route::post('/whatsapp/webhook', [WhatsAppBotController::class, 'webhook'])
+    ->middleware('throttle:10,1')
+    ->name('whatsapp.webhook');
 
 Route::middleware('nonadmin')->group(function () {
     Route::get('/', [HomeController::class, 'index'])
@@ -404,6 +394,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
     )->parameters([
         'master' => 'laporan_master'
     ]);
+
+    Route::get('/pembayaran/{pembayaran}/bukti', [PembayaranController::class, 'lihatBukti'])
+        ->name('pembayaran.bukti');
 
     Route::patch('/pembayaran/{pembayaran}/verifikasi', [PembayaranController::class, 'verifikasi'])
         ->name('pembayaran.verifikasi');

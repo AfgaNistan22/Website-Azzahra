@@ -151,7 +151,8 @@
                 </div>
             </div>
 
-            <form action="{{ route('booking.lacak') }}" method="GET" id="formLacak">
+            <form action="{{ route('booking.lacak.cari') }}" method="POST" id="formLacak">
+                @csrf
 
                 <div class="lk-grid">
 

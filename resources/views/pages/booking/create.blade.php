@@ -9,7 +9,7 @@
 
     {{-- tema dasar sama dengan Daftar Booking, lalu penataan khusus form --}}
     <link rel="stylesheet" href="{{ asset('template/css/booking-list-modern.css') }}?v={{ file_exists(public_path('template/css/booking-list-modern.css')) ? filemtime(public_path('template/css/booking-list-modern.css')) : time() }}">
-    <link rel="stylesheet" href="{{ asset('template/css/booking.css') }}?v={{ file_exists(public_path('template/css/booking-create-modern.css')) ? filemtime(public_path('template/css/booking-create-modern.css')) : time() }}">
+    <link rel="stylesheet" href="{{ asset('template/css/booking.css') }}?v={{ file_exists(public_path('template/css/booking.css')) ? filemtime(public_path('template/css/booking.css')) : time() }}">
 @endpush
 
 @section('content')

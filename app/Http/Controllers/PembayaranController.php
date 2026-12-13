@@ -721,6 +721,8 @@ class PembayaranController extends Controller
                         $pembayaran->reservasi->update(['status' => 'Dikonfirmasi']);
                     }
 
+                    app(\App\Services\NotifikasiService::class)->notifikasiPembayaranDikonfirmasi($pembayaran->reservasi);
+
                 }
 
                 // Dibatalkan / Menunggu -> kembali Menunggu
@@ -926,7 +928,13 @@ class PembayaranController extends Controller
     public function verifikasi(Pembayaran $pembayaran)
     {
         try {
-            DB::transaction(function () use ($pembayaran) {
+            $hasil = DB::transaction(function () use ($pembayaran) {
+                $pembayaran->refresh();
+
+                if ($pembayaran->reservasi && $pembayaran->reservasi->status === 'Dibatalkan') {
+                    return false;
+                }
+
                 $pembayaran->update([
                     'status'        => 'Lunas',
                     'tanggal_bayar' => $pembayaran->tanggal_bayar ?? now()->toDateString(),
@@ -935,7 +943,19 @@ class PembayaranController extends Controller
                 if ($pembayaran->reservasi && $pembayaran->reservasi->status !== 'Selesai') {
                     $pembayaran->reservasi->update(['status' => 'Dikonfirmasi']);
                 }
+
+                return true;
             });
+
+            if (! $hasil) {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Pembayaran tidak dapat diverifikasi karena reservasi sudah dibatalkan.');
+            }
+
+            if ($pembayaran->reservasi) {
+                app(\App\Services\NotifikasiService::class)->notifikasiPembayaranDikonfirmasi($pembayaran->reservasi);
+            }
 
             return redirect()
                 ->back()
@@ -946,7 +966,7 @@ class PembayaranController extends Controller
 
             return redirect()
                 ->back()
-                ->with('error', 'Gagal memverifikasi pembayaran: ' . $e->getMessage());
+                ->with('error', 'Gagal memverifikasi pembayaran. Silakan coba lagi.');
         }
     }
 
@@ -961,11 +981,10 @@ class PembayaranController extends Controller
 
         try {
             $alasan = $request->input('alasan') ?: 'Bukti pembayaran tidak valid / tidak sesuai.';
+            $buktiLama = null;
 
-            DB::transaction(function () use ($pembayaran, $alasan) {
-                if ($pembayaran->bukti_bayar) {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($pembayaran->bukti_bayar);
-                }
+            DB::transaction(function () use ($pembayaran, $alasan, &$buktiLama) {
+                $buktiLama = $pembayaran->bukti_bayar;
 
                 $pembayaran->update([
                     'bukti_bayar' => null,
@@ -978,6 +997,11 @@ class PembayaranController extends Controller
                 }
             });
 
+            if ($buktiLama) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete($buktiLama);
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($buktiLama);
+            }
+
             return redirect()
                 ->back()
                 ->with('success', 'Bukti pembayaran berhasil ditolak. Pelanggan dapat mengunggah bukti pembayaran yang valid.');
@@ -987,7 +1011,30 @@ class PembayaranController extends Controller
 
             return redirect()
                 ->back()
-                ->with('error', 'Gagal menolak pembayaran: ' . $e->getMessage());
+                ->with('error', 'Gagal menolak pembayaran. Silakan coba lagi.');
         }
+    }
+
+    /**
+     * Sajikan berkas bukti pembayaran secara aman (hanya Admin).
+     */
+    public function lihatBukti(Pembayaran $pembayaran)
+    {
+        if (! $pembayaran->bukti_bayar) {
+            abort(404);
+        }
+
+        $local  = \Illuminate\Support\Facades\Storage::disk('local');
+        $public = \Illuminate\Support\Facades\Storage::disk('public');
+
+        if ($local->exists($pembayaran->bukti_bayar)) {
+            return response()->file($local->path($pembayaran->bukti_bayar));
+        }
+
+        if ($public->exists($pembayaran->bukti_bayar)) {
+            return response()->file($public->path($pembayaran->bukti_bayar));
+        }
+
+        abort(404);
     }
 }

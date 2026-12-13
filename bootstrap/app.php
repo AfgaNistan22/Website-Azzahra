@@ -21,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'nonadmin'  => NonAdminMiddleware::class,
         ]);
 
+        $middleware->validateCsrfTokens(except: [
+            'whatsapp/webhook',
+        ]);
+
         // Konfigurasi HTTPS untuk Railway
         $middleware->trustProxies(at: '*');
     })

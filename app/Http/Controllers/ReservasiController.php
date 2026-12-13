@@ -34,7 +34,7 @@ class ReservasiController extends Controller
      *
      * private const TOLERANSI_BENTROK = 0;
      */
-    private const TOLERANSI_BENTROK = 15;
+    private const TOLERANSI_BENTROK = PenjadwalanReservasi::TOLERANSI_BENTROK;
 
     /**
      * Jam operasional salon (disinkronkan dengan PenjadwalanReservasi).

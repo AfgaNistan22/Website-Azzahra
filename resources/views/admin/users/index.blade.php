@@ -176,7 +176,7 @@
                     <select name="status" class="form-control" onchange="this.form.submit()">
                         <option value="">-- Semua Status --</option>
                         <option value="approved" {{ $status === 'approved' ? 'selected' : '' }}>Approved (Aktif)</option>
-                        <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="submitted" {{ $status === 'submitted' ? 'selected' : '' }}>Pending</option>
                         <option value="rejected" {{ $status === 'rejected' ? 'selected' : '' }}>Rejected (Nonaktif)</option>
                     </select>
                 </div>
@@ -269,7 +269,7 @@
                             <td>
                                 @if ($u->status === 'approved')
                                     <span class="badge badge-success px-2 py-1">Aktif</span>
-                                @elseif ($u->status === 'pending')
+                                @elseif ($u->status === 'submitted')
                                     <span class="badge badge-warning text-dark px-2 py-1">Pending</span>
                                 @else
                                     <span class="badge badge-secondary px-2 py-1">Nonaktif</span>

@@ -70,9 +70,9 @@
                     <div class="au-field @error('password') has-error @enderror" style="--i:4">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                             <label for="password" style="margin-bottom:0;">Password</label>
-                            <a href="javascript:void(0)" onclick="bukaModalLupaPassword()" style="font-size:12px; color:#C2415D; font-weight:700; text-decoration:none;">
+                            <button type="button" onclick="bukaModalLupaPassword()" style="background:none; border:none; padding:0; font-size:12px; color:#C2415D; font-weight:700; cursor:pointer;">
                                 Lupa password?
-                            </a>
+                            </button>
                         </div>
                         <div class="au-input">
                             <i class="fas fa-lock" aria-hidden="true"></i>

@@ -203,14 +203,17 @@ class PenjadwalanReservasi
         int $selesai,
         ?int $excludeId = null
     ): array {
-        $terparah = null;
-        $maks     = 0;
+        $terparah       = null;
+        $maks           = 0;
+        $durasi         = $selesai - $mulai;
+        $mulaiEfektif   = $mulai;
+        $selesaiEfektif = $selesai;
 
         foreach ($this->reservasiTerapis($tanggal, $pegawaiId, $excludeId) as $item) {
             $awal  = $this->keMenit($item->jam_mulai);
             $akhir = $this->keMenit($item->jam_selesai);
 
-            $overlap = max(0, min($selesai, $akhir) - max($mulai, $awal));
+            $overlap = max(0, min($selesaiEfektif, $akhir) - max($mulaiEfektif, $awal));
 
             if ($overlap > $maks) {
                 $maks = $overlap;
@@ -223,8 +226,15 @@ class PenjadwalanReservasi
                     'overlap'     => $overlap,
                     // "sebelum": reservasi lain mulai lebih dulu, pelanggan menunggu.
                     // "sesudah": reservasi lain mulai belakangan, perawatan ini mepet.
-                    'arah'        => $awal <= $mulai ? 'sebelum' : 'sesudah',
+                    'arah'        => $awal <= $mulaiEfektif ? 'sebelum' : 'sesudah',
                 ];
+            }
+
+            // Efek domino: jika tertunda oleh reservasi sebelumnya, geser simulasi waktu mulai
+            // agar dampak ke reservasi berikutnya ikut terhitung.
+            if ($overlap > 0 && $awal <= $mulaiEfektif && $akhir > $mulaiEfektif) {
+                $mulaiEfektif   = $akhir;
+                $selesaiEfektif = $mulaiEfektif + $durasi;
             }
         }
 

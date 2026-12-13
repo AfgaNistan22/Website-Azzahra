@@ -670,7 +670,7 @@
                                         <div class="small text-muted">Berkas bukti pembayaran yang diunggah pelanggan</div>
                                     </div>
                                     <div class="mt-2 mt-md-0">
-                                        <a href="{{ \Illuminate\Support\Facades\Storage::url($data->pembayaran->bukti_bayar) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                        <a href="{{ route('pembayaran.bukti', $data->pembayaran->id) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
                                             <i class="fas fa-external-link-alt mr-1"></i> Buka Bukti
                                         </a>
                                         <a href="{{ route('pembayaran.show', $data->pembayaran->id) }}" class="btn btn-sm btn-primary ml-1">
