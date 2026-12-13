@@ -58,7 +58,7 @@ class AuthController extends Controller
             'email' => [
                 'required',
                 'string',
-                'email',
+                'email:rfc,dns',
                 'max:255',
                 'unique:users,email',
             ],
@@ -186,10 +186,10 @@ class AuthController extends Controller
             // Akun lama yang belum punya data pelanggan dibuatkan sekarang.
             $this->sinkronPelanggan($user);
 
-            // Admin masuk ke dashboard admin.
+            // Admin masuk langsung ke dashboard admin.
             if ($user->isAdmin()) {
                 return redirect()
-                    ->intended('/')
+                    ->route('dashboard')
                     ->with('success', 'Login berhasil. Selamat datang, Admin!');
             }
 

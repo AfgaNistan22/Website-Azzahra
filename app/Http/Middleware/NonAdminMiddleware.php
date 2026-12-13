@@ -14,8 +14,7 @@ class NonAdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user() && $request->user()->isAdmin()) {
-            return redirect()->route('dashboard')
-                ->with('error', 'Admin tidak diperkenankan masuk ke tampilan pelanggan.');
+            return redirect()->route('dashboard');
         }
 
         return $next($request);
