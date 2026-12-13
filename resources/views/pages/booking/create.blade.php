@@ -569,70 +569,18 @@
                                         Jam Mulai <span class="text-maroon-elite">*</span>
                                     </label>
 
-                                    <div id="jamPickerWrap">
-                                        <div class="input-group-elite">
-                                            <span class="input-icon-box-elite"><i class="far fa-clock"></i></span>
-                                            <input type="text"
-                                                id="jam_mulai_display"
-                                                value="{{ old('jam_mulai', '09:00') }}"
-                                                placeholder="09:00"
-                                                maxlength="5"
-                                                inputmode="numeric"
-                                                class="form-control-elite @error('jam_mulai') is-invalid @enderror"
-                                                oninput="sinkronJamManual(this.value)">
-                                            <input type="hidden"
-                                                name="jam_mulai"
-                                                id="jam_mulai"
-                                                value="{{ old('jam_mulai', '09:00') }}"
-                                                required>
-                                        </div>
-
-                                        <div class="mt-2">
-                                            <small class="text-muted d-block mb-1" style="font-size:11.5px;">
-                                                Ketik manual (cth: <strong>09:30</strong>) atau pilih cepat:
-                                            </small>
-                                            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                                                @foreach (['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'] as $slot)
-                                                    @php $aktif = old('jam_mulai', '09:00') === $slot; @endphp
-                                                    <button type="button"
-                                                            class="jam-slot-btn"
-                                                            data-slot="{{ $slot }}"
-                                                            onclick="pilihJamSlot('{{ $slot }}')"
-                                                            style="padding:4px 10px; border-radius:8px; font-size:12px; font-weight:600; border:1px solid {{ $aktif ? '#64172D' : '#eadce0' }}; background:{{ $aktif ? '#64172D' : '#fff' }}; color:{{ $aktif ? '#fff' : '#3a262c' }}; cursor:pointer; transition:all .15s;">
-                                                        {{ $slot }}
-                                                    </button>
-                                                @endforeach
-                                            </div>
-                                        </div>
+                                    <div class="input-group-elite">
+                                        <span class="input-icon-box-elite"><i class="far fa-clock"></i></span>
+                                        <input type="time"
+                                            name="jam_mulai"
+                                            id="jam_mulai"
+                                            value="{{ old('jam_mulai', '09:00:00') }}"
+                                            step="1"
+                                            min="09:00:00"
+                                            max="17:00:00"
+                                            class="form-control-elite @error('jam_mulai') is-invalid @enderror"
+                                            required>
                                     </div>
-
-                                    <script>
-                                    function sinkronJamManual(val) {
-                                        const clean = val.replace(/[^0-9:]/g, '');
-                                        const disp  = document.getElementById('jam_mulai_display');
-                                        if (disp && disp.value !== clean) disp.value = clean;
-
-                                        if (/^([01]\d|2[0-3]):([0-5]\d)$/.test(clean)) {
-                                            const hidden = document.getElementById('jam_mulai');
-                                            if (hidden) {
-                                                hidden.value = clean;
-                                                hidden.dispatchEvent(new Event('change', { bubbles: true }));
-                                            }
-                                            document.querySelectorAll('.jam-slot-btn').forEach(btn => {
-                                                const active = btn.dataset.slot === clean;
-                                                btn.style.background  = active ? '#64172D' : '#fff';
-                                                btn.style.color       = active ? '#fff' : '#3a262c';
-                                                btn.style.borderColor = active ? '#64172D' : '#eadce0';
-                                            });
-                                        }
-                                    }
-
-                                    function pilihJamSlot(slot) {
-                                        const disp = document.getElementById('jam_mulai_display');
-                                        if (disp) disp.value = slot;
-                                        sinkronJamManual(slot);
-                                    }
-                                    </script>
 
                                     @error('jam_mulai')
                                         <small class="text-maroon-elite d-block mt-1">{{ $message }}</small>

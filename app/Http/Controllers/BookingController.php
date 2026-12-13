@@ -439,8 +439,8 @@ class BookingController extends Controller
         $v = $request->validate([
             'tanggal'     => ['required', 'date_format:Y-m-d'],
             'pegawai_id'  => ['required', 'integer', Rule::exists((new Pegawai)->getTable(), 'id')->where('status', 'Aktif')],
-            'jam_mulai'   => ['required', 'date_format:H:i'],
-            'jam_selesai' => ['required', 'date_format:H:i'],
+            'jam_mulai'   => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
+            'jam_selesai' => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
         ]);
 
         $mulai   = $this->jadwal->keMenit($v['jam_mulai']);
@@ -500,7 +500,7 @@ class BookingController extends Controller
             'perawatan_ids.*' => ['nullable', 'integer', 'min:1', 'max:' . PenjadwalanReservasi::MAKS_JUMLAH],
             'pegawai_id'      => ['required', 'integer', Rule::exists((new Pegawai)->getTable(), 'id')->where('status', 'Aktif')],
             'tanggal'         => ['required', 'date_format:Y-m-d'],
-            'jam_mulai'       => ['required', 'date_format:H:i'],
+            'jam_mulai'       => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
             'catatan'         => ['nullable', 'string', 'max:500'],
         ];
 
