@@ -49,7 +49,7 @@
 
         <p class="ph-tagline">
             <i class="fas fa-spa"></i>
-            <span>Perawatan muslimah yang nyaman dan berkualitas</span>
+            <span>Always Syar'i in Beauty 🌸 &mdash; Kehalalan produk &amp; privasi muslimah</span>
         </p>
 
         <div class="ph-actions">

@@ -158,7 +158,11 @@
 
                         <span class="dt-price-note">
                             <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                            Harga per satu kali perawatan
+                            @if($layanan->punyaVariasiPanjang())
+                                Mulai dari rambut pendek &middot; Sedang: Rp {{ number_format($layanan->harga_sedang ?? $layanan->harga, 0, ',', '.') }} &middot; Panjang: Rp {{ number_format($layanan->harga_panjang ?? $layanan->harga, 0, ',', '.') }}
+                            @else
+                                Harga per satu kali perawatan
+                            @endif
                         </span>
                     </div>
 

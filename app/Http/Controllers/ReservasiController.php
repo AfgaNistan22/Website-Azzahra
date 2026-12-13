@@ -558,9 +558,9 @@ class ReservasiController extends Controller
                     (int)
                     $item->durasi;
 
-                $harga =
-                    (int)
-                    $item->harga;
+                $panjangRambutInput = $request->input('panjang_rambut', []);
+                $hargaInfo = $item->hargaUntukPanjang($panjangRambutInput[$perawatanId] ?? null);
+                $harga = $hargaInfo['harga'];
 
 
                 /**
@@ -592,6 +592,9 @@ class ReservasiController extends Controller
 
                     'durasi' =>
                         $durasi,
+
+                    'panjang_rambut' =>
+                        $hargaInfo['panjang'],
                 ];
             }
 
@@ -1433,9 +1436,9 @@ class ReservasiController extends Controller
                     (int)
                     $item->durasi;
 
-                $harga =
-                    (int)
-                    $item->harga;
+                $panjangRambutInput = $request->input('panjang_rambut', []);
+                $hargaInfo = $item->hargaUntukPanjang($panjangRambutInput[$perawatanId] ?? null);
+                $harga = $hargaInfo['harga'];
 
 
                 /**
@@ -1467,6 +1470,9 @@ class ReservasiController extends Controller
 
                     'durasi' =>
                         $durasi,
+
+                    'panjang_rambut' =>
+                        $hargaInfo['panjang'],
                 ];
             }
 

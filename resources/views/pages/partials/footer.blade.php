@@ -11,14 +11,12 @@
                 </a>
 
                 <p class="footer-description">
-                    Salon & Spa Muslimah yang menghadirkan pelayanan
-                    profesional, nyaman, bersih, dan berkualitas
-                    untuk setiap pelanggan.
+                    Salon dan spa bagi muslimah yang mengutamakan kehalalan produk dan kenyamanan dalam pelayanan yang merupakan privacy bagi wanita muslimah.
                 </p>
 
                 <div class="footer-brand-tagline">
                     <span></span>
-                    Muslimah Beauty & Relaxation
+                    Always Syar'i in Beauty 🌸
                     <span></span>
                 </div>
 
@@ -129,7 +127,7 @@
                         </span>
                         <div>
                             <small>Lokasi Kami</small>
-                            <p>Yogyakarta, DI Yogyakarta</p>
+                            <p>Jl. Nyai Ahmad Dahlan No.63, Ngupasan, Kec. Gondomanan, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55122, Indonesia</p>
                         </div>
                     </li>
 
@@ -153,8 +151,8 @@
                         </span>
                         <div>
                             <small>Email</small>
-                            <a href="mailto:info@azzahra.com">
-                                info@azzahra.com
+                            <a href="mailto:azzahrasalonspa@gmail.com">
+                                azzahrasalonspa@gmail.com
                             </a>
                         </div>
                     </li>

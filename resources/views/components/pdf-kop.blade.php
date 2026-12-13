@@ -21,9 +21,10 @@
             </td>
             <td style="padding-left: 8px;">
                 <div class="salon-name">AZZAHRA SALON &amp; SPA MUSLIMAH</div>
-                <div class="salon-tagline">Muslimah Beauty &amp; Relaxation</div>
+                <div class="salon-tagline">Always Syar'i in Beauty</div>
                 <div class="salon-info">
-                    Yogyakarta, DI Yogyakarta &middot; WA Admin: 0812-4677-1771 &middot; Email: info@azzahra.com
+                    Jl. Nyai Ahmad Dahlan No.63, Ngupasan, Kec. Gondomanan, Kota Yogyakarta, DI Yogyakarta 55122<br>
+                    WA Admin: 0812-4677-1771 &middot; Email: azzahrasalonspa@gmail.com
                     @if(!empty($alamat_salon))
                         <br>{{ $alamat_salon }}
                     @endif

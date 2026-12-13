@@ -333,6 +333,8 @@
                                                                 {{ $item->durasi }} menit
                                                             </div>
 
+                                                            @include('components.hair-length-selector', ['item' => $item])
+
                                                             <div class="quantity-wrapper">
 
                                                                 <span class="quantity-label">Jumlah</span>

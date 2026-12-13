@@ -72,7 +72,8 @@ class Reservasi extends Model
         ->withPivot([
             'jumlah',
             'harga',
-            'durasi'
+            'durasi',
+            'panjang_rambut'
         ])
         ->withTimestamps();
     }

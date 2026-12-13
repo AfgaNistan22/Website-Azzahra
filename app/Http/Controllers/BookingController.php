@@ -508,8 +508,10 @@ class BookingController extends Controller
         }
 
         $rules = [
-            'perawatan_ids'   => ['required', 'array', 'min:1'],
-            'perawatan_ids.*' => ['nullable', 'integer', 'min:1', 'max:' . PenjadwalanReservasi::MAKS_JUMLAH],
+            'perawatan_ids'    => ['required', 'array', 'min:1'],
+            'perawatan_ids.*'  => ['nullable', 'integer', 'min:1', 'max:' . PenjadwalanReservasi::MAKS_JUMLAH],
+            'panjang_rambut'   => ['nullable', 'array'],
+            'panjang_rambut.*' => ['nullable', 'in:pendek,sedang,panjang'],
             'pegawai_id'      => ['required', 'integer', Rule::exists((new Pegawai)->getTable(), 'id')->where('status', 'Aktif')],
             'tanggal'         => ['required', 'date_format:Y-m-d'],
             'jam_mulai'       => ['required', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
@@ -544,7 +546,10 @@ class BookingController extends Controller
         }
 
         // Durasi dan harga SELALU dihitung ulang di server, bukan dari data form.
-        $ringkas = $this->jadwal->ringkasPerawatan($validated['perawatan_ids']);
+        $ringkas = $this->jadwal->ringkasPerawatan(
+            $validated['perawatan_ids'],
+            $validated['panjang_rambut'] ?? []
+        );
 
         if (! $ringkas) {
             return back()->withInput()->withErrors([

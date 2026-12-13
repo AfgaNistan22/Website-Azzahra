@@ -63,7 +63,12 @@
                 @endphp
                 <tr>
                     <td>{{ $i + 1 }}</td>
-                    <td>{{ $item->nama }}</td>
+                    <td>
+                        {{ $item->nama }}
+                        @if(!empty($item->pivot->panjang_rambut))
+                            <span style="font-size: 8.5px; color: #7c1013;">(Rambut {{ ucfirst($item->pivot->panjang_rambut) }})</span>
+                        @endif
+                    </td>
                     <td>{{ $dur }} mnt</td>
                     <td>{{ $qty }}x</td>
                     <td class="text-right">Rp {{ number_format($harga * $qty, 0, ',', '.') }}</td>

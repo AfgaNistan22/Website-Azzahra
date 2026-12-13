@@ -72,7 +72,7 @@ class PenjadwalanReservasi
      * Mengembalikan null bila kosong, ada ID yang tidak ditemukan,
      * atau total durasinya tidak valid.
      */
-    public function ringkasPerawatan(array $input): ?array
+    public function ringkasPerawatan(array $input, array $panjangRambut = []): ?array
     {
         $jumlahPerId = [];
 
@@ -106,16 +106,18 @@ class PenjadwalanReservasi
             $item = $perawatan->get($id);
 
             $durasiItem = (int) $item->durasi;
-            $hargaItem  = (int) $item->harga;
+            $hargaInfo  = $item->hargaUntukPanjang($panjangRambut[$id] ?? null);
+            $hargaItem  = $hargaInfo['harga'];
 
             $durasi += $durasiItem * $jumlah;
             $harga  += $hargaItem * $jumlah;
 
-            // Snapshot harga dan durasi saat reservasi dibuat
+            // Snapshot harga, durasi, dan panjang rambut saat reservasi dibuat
             $pivot[$id] = [
-                'jumlah' => $jumlah,
-                'harga'  => $hargaItem,
-                'durasi' => $durasiItem,
+                'jumlah'         => $jumlah,
+                'harga'          => $hargaItem,
+                'durasi'         => $durasiItem,
+                'panjang_rambut' => $hargaInfo['panjang'],
             ];
         }
 

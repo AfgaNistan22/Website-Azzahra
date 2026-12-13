@@ -368,6 +368,11 @@
                                                             {{ $item->durasi }} menit
                                                         </div>
 
+                                                        @include('components.hair-length-selector', [
+                                                            'item' => $item,
+                                                            'panjangAwal' => optional(optional(($data ?? $reservasi ?? null))->perawatans?->firstWhere('id', $item->id))->pivot?->panjang_rambut ?? ($selectedData['panjang_rambut'] ?? 'pendek'),
+                                                        ])
+
                                                         <div class="quantity-wrapper">
 
                                                             <span class="quantity-label">Jumlah</span>

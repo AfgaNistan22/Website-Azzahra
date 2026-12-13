@@ -57,9 +57,9 @@
                 </h1>
 
                 <p class="hx-lead rv" style="--d:.35s">
-                    Nikmati layanan salon dan spa khusus muslimah dengan terapis
-                    profesional, produk berkualitas, serta suasana yang nyaman,
-                    bersih, dan privat. Waktunya self-care tanpa khawatir.
+                    Salon dan spa bagi muslimah yang mengutamakan kehalalan produk
+                    dan kenyamanan dalam pelayanan yang merupakan privasi bagi
+                    wanita muslimah.
                 </p>
 
                 <div class="hx-cta rv" style="--d:.45s">

@@ -11,8 +11,8 @@
             >
 
             <div class="brand-text">
-                <h1>Azzahra Salon & Spa</h1>
-                <p>Muslimah Beauty & Relaxation</p>
+                <h1>Azzahra Salon &amp; Spa</h1>
+                <p>Always Syar'i in Beauty 🌸</p>
             </div>
         </a>
 

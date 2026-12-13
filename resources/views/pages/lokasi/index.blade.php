@@ -17,7 +17,7 @@
 @php
     // Semua data lokasi dikumpulkan di sini supaya mudah diubah tanpa menyentuh markup.
     $namaSalon = 'Azzahra Salon & Spa Muslimah';
-    $alamat    = 'Jl. Nyai Ahmad Dahlan No. 63, Ngupasan, Gondomanan, Kota Yogyakarta, DI Yogyakarta 55122';
+    $alamat    = 'Jl. Nyai Ahmad Dahlan No.63, Ngupasan, Kec. Gondomanan, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55122, Indonesia';
 
     $urlPetunjuk = 'https://www.google.com/maps/search/?api=1&query='
         . urlencode('Azzahra Salon & Spa Muslimah Jl. Nyai Ahmad Dahlan 63 Yogyakarta');

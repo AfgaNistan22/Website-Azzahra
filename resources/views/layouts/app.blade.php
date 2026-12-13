@@ -117,14 +117,14 @@
 
         ::-webkit-scrollbar-track {
 
-            background: #f1f1f1;
+            background: #fdf6f8;
 
         }
 
 
         ::-webkit-scrollbar-thumb {
 
-            background: #b7b9cc;
+            background: linear-gradient(180deg, #7c1013, #d9ac4f);
 
             border-radius: 10px;
 
@@ -133,7 +133,7 @@
 
         ::-webkit-scrollbar-thumb:hover {
 
-            background: #858796;
+            background: #7c1013;
 
         }
 
@@ -159,20 +159,37 @@
 
         .btn {
 
-            border-radius: 6px;
+            border-radius: 8px;
+
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.2s ease;
 
         }
 
+        .btn:hover {
 
-        /*
-        |--------------------------------------------------------------------------
-        | FORM CONTROL
-        |--------------------------------------------------------------------------
-        */
+            transform: translateY(-1px);
+
+        }
 
         .form-control {
 
-            border-radius: 6px;
+            border-radius: 8px;
+
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+        }
+
+        .form-control:focus {
+
+            border-color: #d9ac4f;
+
+            box-shadow: 0 0 0 0.2rem rgba(217, 172, 79, 0.2);
+
+        }
+
+        .table tbody tr {
+
+            transition: background-color 0.18s ease;
 
         }
 
@@ -341,8 +358,8 @@
 
                         <span>
 
-                            Copyright &copy; Azzahra
-                            {{ date('Y') }}
+                            Copyright &copy; Azzahra Salon &amp; Spa Muslimah
+                            {{ date('Y') }} &middot; Always Syar'i in Beauty 🌸
 
                         </span>
 
