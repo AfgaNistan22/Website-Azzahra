@@ -508,13 +508,20 @@
                                         Tanggal <span class="text-maroon-elite">*</span>
                                     </label>
 
+                                    @php
+                                        $sekarangWib    = \Carbon\Carbon::now('Asia/Jakarta');
+                                        $sudahTutup     = $sekarangWib->format('H:i') >= \App\Services\PenjadwalanReservasi::JAM_TUTUP;
+                                        $defaultTanggal = $sudahTutup
+                                            ? $sekarangWib->copy()->addDay()->toDateString()
+                                            : $sekarangWib->toDateString();
+                                    @endphp
                                     <div class="input-group-elite">
                                         <span class="input-icon-box-elite"><i class="fas fa-calendar"></i></span>
                                         <input type="date"
                                             name="tanggal"
                                             id="tanggal"
-                                            value="{{ old('tanggal', date('Y-m-d')) }}"
-                                            min="{{ date('Y-m-d') }}"
+                                            value="{{ old('tanggal', $defaultTanggal) }}"
+                                            min="{{ $defaultTanggal }}"
                                             class="form-control-elite @error('tanggal') is-invalid @enderror"
                                             required>
                                     </div>
