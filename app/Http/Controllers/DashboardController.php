@@ -16,6 +16,7 @@ class DashboardController extends Controller
     public function dash(Request $request)
     {
         try {
+            \App\Console\Commands\BatalkanBookingKedaluwarsa::batalkanOtomatis();
 
             // =====================================================
             // KPI UTAMA & DATA RESERVASI (OPTIMIZED AGGREGATION)

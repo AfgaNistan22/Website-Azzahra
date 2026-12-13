@@ -52,6 +52,7 @@ class ReservasiController extends Controller
     public function index(Request $request)
     {
         try {
+            \App\Console\Commands\BatalkanBookingKedaluwarsa::batalkanOtomatis();
 
             $query = Reservasi::with([
                 'pelanggan',
