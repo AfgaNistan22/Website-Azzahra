@@ -3533,7 +3533,7 @@ class ReservasiController extends Controller
                     'a4',
                     'landscape'
                 )
-                ->download(
+                ->stream(
                     'laporan-reservasi-' .
                     Carbon::now()->format(
                         'Ymd'

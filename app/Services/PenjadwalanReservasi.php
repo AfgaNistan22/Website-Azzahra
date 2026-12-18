@@ -46,10 +46,20 @@ class PenjadwalanReservasi
         return Carbon::now(self::ZONA_WAKTU);
     }
 
+    /** Memvalidasi format jam HH:MM atau HH:MM:SS. */
+    public function validasiFormatJam(string $jam): bool
+    {
+        return (bool) preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', trim($jam));
+    }
+
     /** "09:30" atau "09:30:00" menjadi 570. */
     public function keMenit(string $jam): int
     {
-        $bagian = explode(':', substr($jam, 0, 5));
+        if (! $this->validasiFormatJam($jam)) {
+            throw new \InvalidArgumentException("Format jam tidak valid: {$jam}. Gunakan format HH:MM.");
+        }
+
+        $bagian = explode(':', substr(trim($jam), 0, 5));
 
         return ((int) $bagian[0]) * 60 + (int) ($bagian[1] ?? 0);
     }

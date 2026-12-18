@@ -205,7 +205,7 @@ class PemasukanController extends Controller
             'totalDibatalkan'
         ))->setPaper('a4', 'landscape');
 
-        return $pdf->download('laporan-pemasukan-' . Carbon::now()->format('YmdHis') . '.pdf');
+        return $pdf->stream('laporan-pemasukan-' . Carbon::now()->format('YmdHis') . '.pdf');
     }
 
     /**

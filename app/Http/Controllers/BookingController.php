@@ -153,7 +153,7 @@ class BookingController extends Controller
         $booking->load(['perawatans', 'pegawai', 'pembayaran', 'pelanggan.user']);
 
         return Pdf::loadView('pages.booking.nota_pdf', compact('booking'))
-            ->download('Nota-' . $booking->kode_reservasi . '.pdf');
+            ->stream('Nota-' . $booking->kode_reservasi . '.pdf');
     }
 
 

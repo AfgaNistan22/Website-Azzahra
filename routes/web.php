@@ -203,7 +203,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/change/{id}', [
         AuthController::class,
         'change_password'
-    ])->name('change.password.update');
+    ])->middleware('throttle:6,1')->name('change.password.update');
 
     // Testimoni: kirim & hapus hanya untuk akun yang login
     // (sebelumnya berada di luar grup auth walau komentarnya menyebut grup auth).

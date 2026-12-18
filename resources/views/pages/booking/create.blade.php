@@ -1632,13 +1632,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } else if (data.status === 'bentrok') {
 
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Jadwal Bentrok!',
+                    text: data.message || 'Jadwal terapis pada jam tersebut sudah terisi. Silakan pilih jam atau terapis lain.',
+                    confirmButtonColor: '#64172D',
+                    confirmButtonText: 'OK'
+                });
+            }
+
             html += `
-                <div class="alert alert-danger schedule-check-alert">
-                    <i class="fas fa-exclamation-triangle mr-1"></i>
-                    <strong>Jadwal bentrok.</strong><br>
-                    Jadwal yang dipilih bertabrakan lebih dari 15 menit
-                    dengan reservasi lain pada terapis yang sama.
-                    Silakan pilih salah satu jadwal rekomendasi berikut.
+                <div class="p-3 mb-3 rounded" style="background: linear-gradient(135deg, #fff5f7, #ffe4e9); border: 1px solid #f5b7c2; border-left: 5px solid #8A1B2E; box-shadow: 0 6px 18px rgba(138, 27, 46, 0.12);">
+                    <div class="d-flex align-items-start" style="gap: 12px;">
+                        <div style="width: 40px; height: 40px; border-radius: 12px; background: #8A1B2E; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px;">
+                            <i class="fas fa-calendar-times"></i>
+                        </div>
+                        <div>
+                            <span style="display:inline-block; background:#8A1B2E; color:#fff; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; letter-spacing:.4px; margin-bottom:4px;">
+                                JADWAL BENTROK &bull; TIDAK TERSEDIA
+                            </span>
+                            <div style="font-size:13px; color:#4a1522; line-height:1.5;">
+                                Jadwal yang Anda pilih bertabrakan lebih dari <strong>15 menit</strong> dengan reservasi lain pada terapis yang sama. Silakan pilih salah satu <strong>slot kosong</strong> di bawah ini:
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
 

@@ -14,11 +14,11 @@
         <div class="header-ornament-2"></div>
 
         <div class="header-left position-relative">
-            <div class="header-icon-elite" style="background: linear-gradient(135deg, #7c1013, #e01c1d); color: #fff;">
+            <div class="header-icon-elite">
                 <i class="fas fa-users-cog"></i>
             </div>
             <div>
-                <h1 class="page-title-elite" style="color: #7c1013;">Kelola Akun Pengguna</h1>
+                <h1 class="page-title-elite">Kelola Akun Pengguna</h1>
                 <p class="page-subtitle-elite">Manajemen akun member & admin, reset kata sandi, dan bantuan lupa password</p>
             </div>
         </div>
@@ -38,16 +38,32 @@
         NOTIFIKASI / FLASH ALERT
     ========================================================== --}}
     @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert" style="border-radius:12px; border-left: 5px solid #15803d;">
-            <i class="fas fa-check-circle mr-2"></i> {{ session('success') }}
-            <button type="button" class="close" data-dismiss="alert" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+        <div class="modern-alert-elite alert-success-elite mb-4">
+            <div class="alert-icon-elite">
+                <i class="fas fa-check"></i>
+            </div>
+            <div class="alert-content-elite">
+                <strong>Berhasil</strong>
+                <span>{{ session('success') }}</span>
+            </div>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">
+                <span aria-hidden="true">&times;</span>
+            </button>
         </div>
     @endif
 
     @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert" style="border-radius:12px; border-left: 5px solid #b91c1c;">
-            <i class="fas fa-exclamation-triangle mr-2"></i> {{ session('error') }}
-            <button type="button" class="close" data-dismiss="alert" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+        <div class="modern-alert-elite alert-danger-elite mb-4">
+            <div class="alert-icon-elite">
+                <i class="fas fa-exclamation"></i>
+            </div>
+            <div class="alert-content-elite">
+                <strong>Terjadi Kesalahan</strong>
+                <span>{{ session('error') }}</span>
+            </div>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">
+                <span aria-hidden="true">&times;</span>
+            </button>
         </div>
     @endif
 
@@ -407,5 +423,48 @@ function copyPassword(text) {
     }
 }
 </script>
+
+<style>
+.customer-page-elite { padding-top: 8px; padding-bottom: 30px; }
+.modern-header-elite {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #64172D 0%, #8A1B2E 50%, #C82333 100%);
+    border-radius: 18px; padding: 24px 28px; color: #fff;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    box-shadow: 0 12px 28px rgba(100, 23, 45, 0.22);
+}
+.header-ornament-1, .header-ornament-2 {
+    position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.07); pointer-events: none;
+}
+.header-ornament-1 { width: 180px; height: 180px; top: -60px; right: -40px; }
+.header-ornament-2 { width: 120px; height: 120px; bottom: -40px; right: 140px; }
+.header-left { display: flex; align-items: center; gap: 16px; }
+.header-icon-elite {
+    width: 54px; height: 54px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff;
+}
+.page-title-elite { font-size: 1.45rem; font-weight: 700; margin: 0 0 4px; color: #fff; }
+.page-subtitle-elite { font-size: 0.88rem; margin: 0; color: rgba(255, 255, 255, 0.85); }
+.header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-modern-elite { border-radius: 10px; font-weight: 600; font-size: 0.85rem; padding: 9px 16px; }
+.btn-outline-elite { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.35); color: #fff; }
+.btn-outline-elite:hover { background: rgba(255,255,255,0.22); color: #fff; }
+.btn-gradient-elite { background: #fff; color: #64172D; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+.btn-gradient-elite:hover { background: #fdf2f4; color: #64172D; }
+.modern-alert-elite {
+    display: flex; align-items: center; gap: 14px; padding: 14px 18px;
+    border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+}
+.alert-success-elite { border-left: 4px solid #10b981; }
+.alert-danger-elite { border-left: 4px solid #ef4444; }
+.alert-icon-elite {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.alert-success-elite .alert-icon-elite { background: #d1fae5; color: #059669; }
+.alert-danger-elite .alert-icon-elite { background: #fee2e2; color: #dc2626; }
+.alert-content-elite { flex: 1; display: flex; flex-direction: column; font-size: 0.88rem; }
+</style>
 
 @endsection

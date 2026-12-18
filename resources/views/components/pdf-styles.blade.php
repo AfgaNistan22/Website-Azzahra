@@ -1,6 +1,6 @@
 <style>
     @page {
-        margin: 112px 28px 52px 28px;
+        margin: 138px 28px 56px 28px;
     }
 
     body {
@@ -25,7 +25,7 @@
     /* ================= HEADER (KOP SURAT) ================= */
     .header {
         position: fixed;
-        top: -92px;
+        top: -118px;
         left: 0;
         right: 0;
         border-bottom: 2.5px solid #7c1013;
@@ -34,7 +34,7 @@
 
     .header-gold-line {
         position: fixed;
-        top: -12px;
+        top: -14px;
         left: 0;
         right: 0;
         height: 1.5px;

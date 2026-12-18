@@ -417,7 +417,7 @@ class PegawaiController extends Controller
             $pdf->setPaper('A4', 'portrait');
 
 
-            return $pdf->download(
+            return $pdf->stream(
                 'laporan_pegawai.pdf'
             );
 

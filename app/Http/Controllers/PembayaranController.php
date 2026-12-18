@@ -900,7 +900,7 @@ class PembayaranController extends Controller
 
             return $pdf
                 ->setPaper('a4', 'landscape')
-                ->download(
+                ->stream(
                     'laporan-pembayaran-' . Carbon::now()->format('Ymd') . '.pdf'
                 );
 
