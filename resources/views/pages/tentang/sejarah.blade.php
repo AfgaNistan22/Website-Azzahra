@@ -241,6 +241,181 @@
 @media (prefers-reduced-motion: reduce) {
     .sjx *, .sjx *::before, .sjx *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+/* ---------- Luxury UI/UX Polish, Compact Spacing & Animations ---------- */
+@media (min-width: 1200px) {
+    .bkl-page .bkl-wrap {
+        max-width: 92% !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+}
+.bkl-hero {
+    padding: 64px 0 104px !important;
+}
+.bkl-content.sjx {
+    padding-top: 48px !important;
+    padding-bottom: 48px !important;
+}
+.sj-section {
+    margin-bottom: 36px !important;
+}
+.sj-head {
+    margin-bottom: 20px !important;
+}
+.sjx-panel {
+    border: 1px solid rgba(169, 139, 79, 0.25);
+    box-shadow: 0 20px 60px -15px rgba(69, 13, 29, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s ease;
+}
+.sjx-panel:hover {
+    box-shadow: 0 28px 65px -15px rgba(69, 13, 29, 0.24);
+}
+.sjx-slide h2, .sjx-slide h3 {
+    font-family: 'Playfair Display', serif;
+    color: var(--x-maroon);
+    letter-spacing: -0.01em;
+}
+.sjx-slide p {
+    line-height: 1.8;
+    color: #4a383e;
+}
+.sjx-tab.is-active {
+    background: linear-gradient(135deg, #8A2442 0%, #64172D 60%, #450D1D 100%);
+    box-shadow: 0 10px 24px -8px rgba(100, 23, 45, 0.65), 0 0 0 2px rgba(169, 139, 79, 0.35);
+}
+
+/* Animasi halus */
+@keyframes sjxFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
+@keyframes sjxFadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.bkl-art-center {
+    animation: sjxFloat 4s ease-in-out infinite;
+}
+.sjx-slide.is-active {
+    animation: sjxFadeUp 0.45s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.sjx-bar > i {
+    transition: width 0.55s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 0 0 10px rgba(194, 65, 93, 0.4);
+}
+
+/* ---------- Desain Baru: Split-Screen Vertical Timeline + Luxury Heritage Card di Kanan ---------- */
+@media (min-width: 992px) {
+    .sjx-story-wrap {
+        grid-template-columns: minmax(0, 1fr) 290px !important;
+        gap: 24px !important;
+        align-items: start;
+    }
+    .sjx-side {
+        order: 0;
+        position: sticky !important;
+        top: 24px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
+        background: transparent;
+        border: none;
+        padding: 0;
+        box-shadow: none;
+    }
+    .sjx-art {
+        aspect-ratio: 4 / 3 !important;
+        border-radius: 22px !important;
+        border: 3px solid #fff;
+        box-shadow: 0 18px 36px -14px rgba(100, 23, 45, 0.35), 0 0 0 1px rgba(169, 139, 79, 0.35);
+        height: auto;
+    }
+    .sjx-art img {
+        transition: transform 0.6s cubic-bezier(.2,.8,.2,1);
+    }
+    .sjx-art:hover img {
+        transform: scale(1.06);
+    }
+    .sjx-facts {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        background: linear-gradient(145deg, #64172D 0%, #450D1D 100%);
+        padding: 16px;
+        border-radius: 22px;
+        border: 1px solid rgba(169, 139, 79, 0.4);
+        box-shadow: 0 18px 36px -16px rgba(69, 13, 29, 0.5);
+    }
+    .sjx-fact {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 12px 16px !important;
+        border-radius: 14px !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        backdrop-filter: blur(6px);
+        box-shadow: none !important;
+        transition: transform .25s ease, background .25s ease;
+    }
+    .sjx-fact:hover {
+        background: rgba(255, 255, 255, 0.15) !important;
+        transform: translateX(4px);
+    }
+    .sjx-fact strong {
+        color: #F3D999 !important;
+        font-size: 19px !important;
+    }
+    .sjx-fact span {
+        color: rgba(255, 255, 255, 0.85) !important;
+        text-align: right !important;
+    }
+    .sjx-panel {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        grid-template-rows: auto 1fr auto;
+        align-items: stretch;
+    }
+    .sjx-top {
+        grid-column: 1 / -1;
+        border-bottom: 1px solid var(--x-line);
+        padding-bottom: 16px;
+        background: linear-gradient(90deg, #fff9fa 0%, #ffffff 100%);
+    }
+    .sjx-rail {
+        grid-column: 1;
+        grid-row: 2 / 4;
+        flex-direction: column !important;
+        gap: 8px !important;
+        padding: 20px 16px !important;
+        background: #fcf7f8;
+        border-right: 1px solid var(--x-line);
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden !important;
+    }
+    .sjx-tab {
+        width: 100%;
+        justify-content: flex-start;
+        text-align: left;
+        padding: 11px 14px !important;
+        border-radius: 12px !important;
+        font-size: 13px !important;
+        position: relative;
+    }
+    .sjx-tab.is-active {
+        transform: translateX(4px);
+    }
+    .sjx-stage {
+        grid-column: 2;
+        grid-row: 2;
+        padding: 28px 38px 14px !important;
+    }
+    .sjx-controls {
+        grid-column: 2;
+        grid-row: 3;
+    }
+}
 </style>
 @endpush
 
