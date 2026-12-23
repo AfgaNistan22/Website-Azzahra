@@ -101,6 +101,10 @@ Route::middleware('nonadmin')->group(function () {
     Route::get('/testimoni', [TestimoniController::class, 'index'])->name('testimoni.index');
 });
 
+// Halaman legal: wajib publik untuk semua orang (dipakai Facebook & Google Login)
+Route::get('/kebijakan-privasi', [HalamanPublikController::class, 'kebijakanPrivasi'])->name('kebijakan-privasi');
+Route::get('/hapus-data', [HalamanPublikController::class, 'hapusData'])->name('hapus-data');
+
 
 // ==================================================
 // BOOKING (TANPA LOGIN)

@@ -215,11 +215,11 @@ class PenjadwalanReservasi
         int $selesai,
         ?int $excludeId = null
     ): array {
-        $terparah       = null;
-        $maks           = 0;
+        $tutup          = $this->keMenit(self::JAM_TUTUP);
         $durasi         = $selesai - $mulai;
         $mulaiEfektif   = $mulai;
         $selesaiEfektif = $selesai;
+        $bentrok        = null;
 
         foreach ($this->reservasiTerapis($tanggal, $pegawaiId, $excludeId) as $item) {
             $awal  = $this->keMenit($item->jam_mulai);
@@ -227,42 +227,59 @@ class PenjadwalanReservasi
 
             $overlap = max(0, min($selesaiEfektif, $akhir) - max($mulaiEfektif, $awal));
 
-            if ($overlap > $maks) {
-                $maks = $overlap;
+            if ($overlap === 0) {
+                continue;
+            }
 
-                $terparah = [
+            // (b) Tolak irisan sisi awal: tidak boleh menunda jadwal pelanggan sesudahnya
+            if ($mulaiEfektif < $awal) {
+                $bentrok = [
                     'id'          => $item->id,
                     'jam_mulai'   => $this->keJam($awal),
                     'jam_selesai' => $this->keJam($akhir),
                     'status'      => $item->status,
                     'overlap'     => $overlap,
-                    // "sebelum": reservasi lain mulai lebih dulu, pelanggan menunggu.
-                    // "sesudah": reservasi lain mulai belakangan, perawatan ini mepet.
-                    'arah'        => $awal <= $mulaiEfektif ? 'sebelum' : 'sesudah',
+                    'arah'        => 'sesudah',
                 ];
+                break;
             }
 
-            // Efek domino: jika tertunda oleh reservasi sebelumnya, geser simulasi waktu mulai
-            // agar dampak ke reservasi berikutnya ikut terhitung.
-            if ($overlap > 0 && $awal <= $mulaiEfektif && $akhir > $mulaiEfektif) {
-                $mulaiEfektif   = $akhir;
-                $selesaiEfektif = $mulaiEfektif + $durasi;
+            // Efek domino: geser simulasi mulai ke akhir reservasi sebelumnya
+            $mulaiEfektif   = $akhir;
+            $selesaiEfektif = $mulaiEfektif + $durasi;
+
+            // (c & d) Total tunggu berantai <= 15 menit & (a) selesaiEfektif <= JAM_TUTUP
+            $totalTunggu = $mulaiEfektif - $mulai;
+            if ($totalTunggu > self::TOLERANSI_BENTROK || $selesaiEfektif > $tutup) {
+                $bentrok = [
+                    'id'          => $item->id,
+                    'jam_mulai'   => $this->keJam($awal),
+                    'jam_selesai' => $this->keJam($akhir),
+                    'status'      => $item->status,
+                    'overlap'     => $totalTunggu,
+                    'arah'        => 'sebelum',
+                ];
+                break;
             }
         }
 
-        if ($maks === 0) {
-            $status = 'tersedia';
-        } elseif ($maks <= self::TOLERANSI_BENTROK) {
+        $totalTunggu = $mulaiEfektif - $mulai;
+
+        if ($bentrok !== null) {
+            $status = 'bentrok';
+        } elseif ($totalTunggu > 0) {
             $status = 'tunggu';
         } else {
-            $status = 'bentrok';
+            $status = 'tersedia';
         }
 
         return [
             'status'                => $status,
-            'wait_minutes'          => $status === 'tunggu' ? $maks : 0,
-            'overlap_maks'          => $maks,
-            'reservasi_berbenturan' => $terparah,
+            'wait_minutes'          => $status === 'tunggu' ? $totalTunggu : 0,
+            'overlap_maks'          => $bentrok['overlap'] ?? $totalTunggu,
+            'jam_mulai_efektif'     => $this->keJam($mulaiEfektif),
+            'jam_selesai_efektif'   => $this->keJam($selesaiEfektif),
+            'reservasi_berbenturan' => $bentrok,
         ];
     }
 

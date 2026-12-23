@@ -33,6 +33,16 @@ class HalamanPublikController extends Controller
         return view('pages.tentang.kontak');
     }
 
+    public function kebijakanPrivasi()
+    {
+        return view('pages.tentang.kebijakan-privasi');
+    }
+
+    public function hapusData()
+    {
+        return view('pages.tentang.hapus-data');
+    }
+
     public function galeri()
     {
         $galeri = Galeri::aktif()

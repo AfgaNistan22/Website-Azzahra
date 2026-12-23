@@ -593,8 +593,8 @@ class BookingController extends Controller
                     'perawatan_id'   => $ringkas['ids'][0],   // perawatan utama, sama seperti form admin
                     'pegawai_id'     => $validated['pegawai_id'],
                     'tanggal'        => $validated['tanggal'],
-                    'jam_mulai'      => $this->jadwal->keJam($mulai) . ':00',
-                    'jam_selesai'    => $this->jadwal->keJam($selesai) . ':00',
+                    'jam_mulai'      => ($cek['jam_mulai_efektif'] ?? $this->jadwal->keJam($mulai)) . ':00',
+                    'jam_selesai'    => ($cek['jam_selesai_efektif'] ?? $this->jadwal->keJam($selesai)) . ':00',
                     'status'         => 'Menunggu',
                     'sumber'         => $tamu ? 'tamu' : 'akun',
                     'catatan'        => $validated['catatan'] ?? null,

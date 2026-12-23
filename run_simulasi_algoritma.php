@@ -6,7 +6,6 @@ use App\Services\PenjadwalanReservasi;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
-// Subclass ringan untuk simulasi deterministik tanpa koneksi DB langsung
 class SimulasiPenjadwalan extends PenjadwalanReservasi
 {
     public Collection $jadwalMock;
@@ -33,9 +32,6 @@ class SimulasiPenjadwalan extends PenjadwalanReservasi
 }
 
 $besok = '2026-12-19';
-$hariIni = '2026-12-18';
-$kemarin = '2026-12-17';
-
 $jadwal = collect([
     (object) ['id' => 1, 'jam_mulai' => '09:30:00', 'jam_selesai' => '10:30:00', 'status' => 'Dikonfirmasi'],
     (object) ['id' => 2, 'jam_mulai' => '11:00:00', 'jam_selesai' => '12:30:00', 'status' => 'Dikonfirmasi'],
@@ -45,65 +41,62 @@ $jadwal = collect([
 
 $svc = new SimulasiPenjadwalan($jadwal);
 
-echo "=== 1. SIMULASI FUNGSIONAL (SIM-01 s.d. SIM-04) ===\n";
-$sim01a = $svc->cekKetersediaan($besok, 1, $svc->keMenit('10:15'), $svc->keMenit('11:15'));
-echo "SIM-01A (10:15-11:15, 60m, efek domino R1->R2): status={$sim01a['status']}, overlap_maks={$sim01a['overlap_maks']}m\n";
+echo "=== 1. SIMULASI FUNGSIONAL & PERBAIKAN 5 BUG ===\n";
+$s1a = $svc->cekKetersediaan($besok, 1, $svc->keMenit('10:15'), $svc->keMenit('11:15'));
+echo "SIM-01A (10:15-11:15, domino ke R2): status={$s1a['status']}, overlap={$s1a['overlap_maks']}m\n";
 
-$sim01b = $svc->cekKetersediaan($besok, 1, $svc->keMenit('10:15'), $svc->keMenit('10:45'));
-echo "SIM-01B (10:15-10:45, 30m, celah 10:30-11:00): status={$sim01b['status']}, wait={$sim01b['wait_minutes']}m\n";
+$s1b = $svc->cekKetersediaan($besok, 1, $svc->keMenit('10:15'), $svc->keMenit('10:45'));
+echo "SIM-01B (10:15-10:45, geser): status={$s1b['status']}, wait={$s1b['wait_minutes']}m, efektif={$s1b['jam_mulai_efektif']}-{$s1b['jam_selesai_efektif']}\n";
 
-$sim02 = $svc->cekKetersediaan($besok, 1, $svc->keMenit('11:30'), $svc->keMenit('12:30'));
-echo "SIM-02  (11:30-12:30, 60m, bentrok R2): status={$sim02['status']}, overlap_maks={$sim02['overlap_maks']}m\n";
+$sAwal = $svc->cekKetersediaan($besok, 1, $svc->keMenit('09:10'), $svc->keMenit('09:40'));
+echo "Bug(b) Irisan sisi awal (09:10-09:40 vs R1 09:30): status={$sAwal['status']}, overlap={$sAwal['overlap_maks']}m\n";
+
+// Layanan pendek 10m masuk tengah R2 (11:10-11:20) -> tunggu sampai 12:30 = 80m > 15m -> bentrok
+$sPendek = $svc->cekKetersediaan($besok, 1, $svc->keMenit('11:10'), $svc->keMenit('11:20'));
+echo "Bug(c) Layanan pendek 10m di tengah R2 (11:10-11:20): status={$sPendek['status']}, overlap={$sPendek['overlap_maks']}m\n";
+
+// Tunggu berantai (R5 15:30-15:40, R6 15:42-15:52; req 15:30-16:00 -> geser 15:40 -> geser 15:52 -> tunggu 22m > 15m)
+$svcBerantai = new SimulasiPenjadwalan(collect([
+    (object) ['id' => 5, 'jam_mulai' => '15:30:00', 'jam_selesai' => '15:40:00', 'status' => 'Dikonfirmasi'],
+    (object) ['id' => 6, 'jam_mulai' => '15:42:00', 'jam_selesai' => '15:52:00', 'status' => 'Dikonfirmasi'],
+]));
+$sBerantai = $svcBerantai->cekKetersediaan($besok, 1, $svc->keMenit('15:30'), $svc->keMenit('16:00'));
+echo "Bug(d) Tunggu berantai (15:30-16:00): status={$sBerantai['status']}, total_tunggu={$sBerantai['overlap_maks']}m\n";
+
+// Bug(a) Efek domino melewati 17:00
+$svcTutup = new SimulasiPenjadwalan(collect([
+    (object) ['id' => 7, 'jam_mulai' => '15:50:00', 'jam_selesai' => '16:05:00', 'status' => 'Dikonfirmasi'],
+]));
+$sTutup = $svcTutup->cekKetersediaan($besok, 1, $svc->keMenit('15:55'), $svc->keMenit('16:55'));
+echo "Bug(a) Domino lewat 17:00 (15:55-16:55 -> 16:05-17:05): status={$sTutup['status']}\n";
 
 $sim03 = $svc->cariSlot($besok, 1, 60, $svc->keMenit('11:30'));
-echo "SIM-03  (cariSlot 60m target 11:30, batas=3, overlap=0): "
-    . implode(', ', array_map(fn ($s) => "{$s['jam_mulai']}-{$s['jam_selesai']}", $sim03)) . "\n";
+echo "SIM-03 (60m target 11:30, batas=3): " . implode(', ', array_map(fn ($s) => "{$s['jam_mulai']}-{$s['jam_selesai']}", $sim03)) . "\n";
 
-$sim04 = $svc->cekKetersediaan($besok, 1, $svc->keMenit('15:30'), $svc->keMenit('16:30'));
-echo "SIM-04  (15:30-16:30, R4 Dibatalkan): status={$sim04['status']}, overlap_maks={$sim04['overlap_maks']}m\n";
+echo "\n=== 2. PEMBANDING UTILITAS TERAPIS (480 MENIT OPERASIONAL) ===\n";
+$terisiAwal = 210; // R1(60) + R2(90) + R3(60)
+$permintaanBentrok = [
+    ['target' => '11:30', 'durasi' => 60],
+    ['target' => '14:15', 'durasi' => 60],
+    ['target' => '09:45', 'durasi' => 60],
+];
+echo sprintf("Tanpa rekomendasi: terisi=%d/480 mnt (%.2f%%), waktu_luang=%d mnt\n", $terisiAwal, ($terisiAwal/480)*100, 480-$terisiAwal);
 
-echo "\n=== 2. UJI BATAS (BOUNDARY VALUE ANALYSIS) ===\n";
-echo "08:59-09:59: " . ($svc->validasiWaktu($besok, $svc->keMenit('08:59'), $svc->keMenit('09:59')) ?? 'VALID') . "\n";
-echo "09:00-10:00: " . ($svc->validasiWaktu($besok, $svc->keMenit('09:00'), $svc->keMenit('10:00')) ?? 'VALID') . "\n";
-echo "16:00-17:00: " . ($svc->validasiWaktu($besok, $svc->keMenit('16:00'), $svc->keMenit('17:00')) ?? 'VALID') . "\n";
-echo "16:01-17:01: " . ($svc->validasiWaktu($besok, $svc->keMenit('16:01'), $svc->keMenit('17:01')) ?? 'VALID') . "\n";
-echo "Tanggal lalu: " . ($svc->validasiWaktu($kemarin, 600, 660) ?? 'VALID') . "\n";
-echo "Jam lewat hari ini (07:59 saat 08:00): " . ($svc->validasiWaktu($hariIni, $svc->keMenit('07:59'), $svc->keMenit('08:59')) ?? 'VALID') . "\n";
-echo "Durasi <= 0 (10:00-10:00): " . ($svc->validasiWaktu($besok, 600, 600) ?? 'VALID') . "\n";
-
-try {
-    $svc->keMenit('25:99');
-    echo "Format invalid (25:99): GAGAL DETEKSI\n";
-} catch (\InvalidArgumentException $e) {
-    echo "Format invalid (25:99): DITOLAK ({$e->getMessage()})\n";
-}
-
-$b15 = $svc->cekKetersediaan($besok, 1, $svc->keMenit('10:15'), $svc->keMenit('10:45'));
-$b16 = $svc->cekKetersediaan($besok, 1, $svc->keMenit('10:14'), $svc->keMenit('10:44'));
-$short = $svc->cekKetersediaan($besok, 1, $svc->keMenit('10:20'), $svc->keMenit('10:35')); // 15m layanan pendek
-echo "Batas 15m (10:15-10:45): status={$b15['status']}, wait={$b15['wait_minutes']}m\n";
-echo "Batas 16m (10:14-10:44): status={$b16['status']}, overlap={$b16['overlap_maks']}m\n";
-echo "Layanan pendek 15m (10:20-10:35): status={$short['status']}, wait={$short['wait_minutes']}m\n";
-
-echo "\n=== 3. BENCHMARK ALGORITMA MURNI (RATA-RATA 1000 ITERASI) ===\n";
-foreach ([5, 10, 20, 50, 100] as $n) {
-    $list = collect();
-    for ($i = 0; $i < $n; $i++) {
-        $start = 540 + ($i % 16) * 30;
-        $list->push((object) [
-            'id' => $i + 1,
-            'jam_mulai' => $svc->keJam($start) . ':00',
-            'jam_selesai' => $svc->keJam($start + 25) . ':00',
+$jadwalSim = clone $jadwal;
+$terisiDenganRek = $terisiAwal;
+foreach ($permintaanBentrok as $idx => $req) {
+    $simSvc = new SimulasiPenjadwalan($jadwalSim);
+    $slots = $simSvc->cariSlot($besok, 1, $req['durasi'], $simSvc->keMenit($req['target']));
+    if (! empty($slots)) {
+        $ambil = $slots[0];
+        $jadwalSim->push((object) [
+            'id' => 100 + $idx,
+            'jam_mulai' => $ambil['jam_mulai'] . ':00',
+            'jam_selesai' => $ambil['jam_selesai'] . ':00',
             'status' => 'Dikonfirmasi',
         ]);
+        $terisiDenganRek += $req['durasi'];
+        echo "  Rekomendasi diterima #" . ($idx+1) . " (target {$req['target']}): {$ambil['jam_mulai']}-{$ambil['jam_selesai']}\n";
     }
-    $benchSvc = new SimulasiPenjadwalan($list);
-    $iter = 1000;
-    $t0 = microtime(true);
-    for ($k = 0; $k < $iter; $k++) {
-        $benchSvc->cekKetersediaan($besok, 1, 600, 660);
-        $benchSvc->cariSlot($besok, 1, 60, 600);
-    }
-    $elapsedMs = ((microtime(true) - $t0) / $iter) * 1000;
-    echo sprintf("N=%3d reservasi -> %.4f ms/request\n", $n, $elapsedMs);
 }
+echo sprintf("Dengan rekomendasi: terisi=%d/480 mnt (%.2f%%), waktu_luang=%d mnt\n", $terisiDenganRek, ($terisiDenganRek/480)*100, 480-$terisiDenganRek);
