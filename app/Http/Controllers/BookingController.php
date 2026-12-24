@@ -234,7 +234,7 @@ class BookingController extends Controller
     {
         $this->pastikanMilikSendiri($booking);
 
-        $booking->load(['perawatans', 'pembayaran']);
+        $booking->load(['perawatans', 'pembayaran', 'pelanggan']);
         $this->map($booking);
 
         if (! $booking->perlu_bayar || ! $booking->pembayaran) {
@@ -853,12 +853,16 @@ class BookingController extends Controller
      */
     private function promoTersedia(Reservasi $booking, int $total)
     {
-        $hariIni = $this->jadwal->sekarang()->toDateString();
-        $ids     = ($booking->perawatans ?? collect())->pluck('id')->all();
+        $booking->loadMissing('pelanggan');
+
+        $hariIni   = $this->jadwal->sekarang()->toDateString();
+        $ids       = ($booking->perawatans ?? collect())->pluck('id')->all();
+        $pelanggan = auth()->check() ? $booking->pelanggan : null;
 
         return Promo::with('perawatan')
             ->berlaku($hariIni)          // status Aktif + hari ini di antara tanggal mulai & selesai
             ->untukPerawatan($ids)       // perawatan_id NULL (semua perawatan) ATAU ada di booking ini
+            ->untukPelanggan($pelanggan) // promo khusus member hanya untuk akun login berstatus member
             ->get()
             ->each(fn ($promo) => $promo->setAttribute('diskon_hitung', $this->diskonPromo($promo, $booking, $total)))
             ->filter(fn ($promo) => $promo->diskon_hitung > 0)

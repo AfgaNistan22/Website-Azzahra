@@ -39,6 +39,13 @@
         padding-bottom: 58px !important;
     }
 
+    /* Hindari tombol melayang menutupi teks & tombol di layar HP */
+    .azzahra-whatsapp,
+    .azzahra-top-btn,
+    .bkl-page .kt-fab {
+        display: none !important;
+    }
+
     /* ---------------- HERO SUB-HALAMAN ---------------- */
     .bkl-hero {
         padding: 16px 0 18px !important;
@@ -552,10 +559,36 @@
         border-radius: 14px !important;
         min-width: 0 !important;
     }
+    .kt-map,
+    .lo-map {
+        position: relative !important;
+        height: 215px !important;
+        min-height: 215px !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
+    }
     .kt-map iframe,
     .lo-map iframe {
-        height: 210px !important;
-        border-radius: 12px !important;
+        height: 100% !important;
+    }
+    .lo-map-open {
+        padding: 7px 12px !important;
+        font-size: 11.5px !important;
+        left: 10px !important;
+        bottom: 10px !important;
+    }
+    .kt-chip {
+        padding: 14px !important;
+        border-radius: 14px !important;
+    }
+    .kt-chip-go {
+        display: none !important;
+    }
+    .kt-chip-badge {
+        position: static !important;
+        display: inline-block !important;
+        margin-top: 6px !important;
+        transform: none !important;
     }
 
     /* ---------------- 9. GALERI (gl-*) ---------------- */
@@ -665,6 +698,23 @@
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 10px !important;
         margin-bottom: 14px !important;
+    }
+    .bks-step::before,
+    .lk-perf::before,
+    .lk-perf::after,
+    .bkl-footer-flower {
+        display: none !important;
+    }
+    .bkl-stat-watermark {
+        font-size: 54px !important;
+        right: -6px !important;
+        bottom: -10px !important;
+    }
+    .lk-step strong {
+        font-size: 11px !important;
+    }
+    .lk-step small {
+        font-size: 9.5px !important;
     }
     .bks-step-label {
         font-size: 10.5px !important;

@@ -330,6 +330,14 @@
                 @endif
             </div>
         @endguest
+
+        <a href="https://wa.me/6281246771771"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 12px; border-radius:10px; background:rgba(37,211,102,0.18); border:1px solid rgba(37,211,102,0.4); color:#ffffff; font-size:12.5px; font-weight:700; text-decoration:none;">
+            <i class="fab fa-whatsapp" style="color:#4ADE80; font-size:15px;"></i>
+            <span>Chat WhatsApp Admin</span>
+        </a>
     </div>
     <div class="container">
         <ul>

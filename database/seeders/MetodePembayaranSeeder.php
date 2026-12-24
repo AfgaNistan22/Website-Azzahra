@@ -14,11 +14,12 @@ class MetodePembayaranSeeder extends Seeder
     public function run(): void
     {
         $data = [
-            ['metode' => 'Transfer BCA', 'tipe' => 'Transfer', 'norek' => '1234567890',   'an' => 'Azzahra Salon & Spa', 'aktif' => true],
-            ['metode' => 'Transfer BRI', 'tipe' => 'Transfer', 'norek' => '0987654321',   'an' => 'Azzahra Salon & Spa', 'aktif' => true],
-            ['metode' => 'DANA',         'tipe' => 'Transfer', 'norek' => '081234567890', 'an' => 'Azzahra Salon & Spa', 'aktif' => true],
-            ['metode' => 'QRIS',         'tipe' => 'QRIS',     'norek' => '-',            'an' => 'Azzahra Salon & Spa', 'aktif' => true],
+            ['metode' => 'BSI',   'tipe' => 'Transfer', 'norek' => '7235350291',   'an' => 'Nur Aisyah Haifani', 'aktif' => true],
+            ['metode' => 'GOPAY', 'tipe' => 'Transfer', 'norek' => '081226511910', 'an' => 'Nur Aisyah Haifani', 'aktif' => true],
+            ['metode' => 'BNI',   'tipe' => 'Transfer', 'norek' => '1435958280',   'an' => 'Nur Aisyah Haifani', 'aktif' => true],
         ];
+
+        MetodePembayaran::whereNotIn('metode', array_column($data, 'metode'))->delete();
 
         foreach ($data as $item) {
             MetodePembayaran::updateOrCreate(

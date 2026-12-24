@@ -445,7 +445,6 @@
     </style>
 
     @stack('styles')
-    <link rel="stylesheet" href="{{ asset('template/css/mobile-app.css') }}?v={{ file_exists(public_path('template/css/mobile-app.css')) ? filemtime(public_path('template/css/mobile-app.css')) : time() }}">
 </head>
 
 <body>
@@ -478,6 +477,7 @@
     @include('components.pesan')
 
     @stack('scripts')
+    <link rel="stylesheet" href="{{ asset('template/css/mobile-app.css') }}?v={{ file_exists(public_path('template/css/mobile-app.css')) ? filemtime(public_path('template/css/mobile-app.css')) : time() }}">
 </body>
 
 </html>
