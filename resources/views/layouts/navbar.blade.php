@@ -2,13 +2,11 @@
 <nav class="navbar navbar-expand navbar-light topbar-elite mb-4 static-top"
      style="z-index: 1035 !important; position: relative;">
 
-    {{-- Sidebar Toggle Mobile --}}
-    <button id="sidebarToggleTop"
-            class="btn btn-link d-md-none rounded-circle mr-3"
-            type="button"
-            aria-label="Buka sidebar">
-        <i class="fa fa-bars"></i>
-    </button>
+    {{-- Brand mini di mobile --}}
+    <a href="{{ route('dashboard') }}" class="d-md-none d-inline-flex align-items-center text-decoration-none">
+        <img src="{{ asset('template/img/logoicon.png') }}" alt="Azzahra" style="width: 32px; height: 32px; border-radius: 8px; object-fit: contain;">
+        <span class="ml-2 font-weight-bold" style="color: #7c1013; font-size: 0.95rem;">Azzahra</span>
+    </a>
 
     {{-- Topbar Navbar --}}
     <ul class="navbar-nav ml-auto align-items-center">
@@ -193,6 +191,19 @@
             </div>
         </li>
         @endauth
+
+        {{-- Hamburger Menu Mobile di Pojok Kanan Atas --}}
+        <li class="nav-item d-md-none ml-2">
+            <button id="sidebarToggleTop"
+                    class="btn btn-sm d-inline-flex align-items-center justify-content-center"
+                    type="button"
+                    aria-label="Buka menu navigasi"
+                    aria-expanded="false"
+                    aria-controls="accordionSidebar"
+                    style="width: 38px; height: 38px; border-radius: 10px; background: #fdf6f8; border: 1px solid rgba(217, 172, 79, .45); color: #7c1013;">
+                <i class="fas fa-bars"></i>
+            </button>
+        </li>
 
     </ul>
 </nav>

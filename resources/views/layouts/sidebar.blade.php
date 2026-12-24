@@ -36,8 +36,14 @@
 @endphp
 
 
+<div id="sidebarMobileBackdrop" class="sidebar-mobile-backdrop" aria-hidden="true"></div>
+
 <ul class="navbar-nav sidebar sidebar-dark accordion"
     id="accordionSidebar">
+
+    <button type="button" id="sidebarMobileClose" class="sidebar-mobile-close d-md-none" aria-label="Tutup menu">
+        <i class="fas fa-times"></i>
+    </button>
 
 
     {{-- =====================================================
@@ -1940,27 +1946,78 @@
 
 @media (max-width: 767.98px) {
 
-    #accordionSidebar {
+    #accordionSidebar,
+    #accordionSidebar.toggled,
+    body.sidebar-toggled #accordionSidebar,
+    body.sidebar-toggled #accordionSidebar.toggled {
         position: fixed !important;
         top: 0;
         left: 0;
-        z-index: 1050 !important;
-        height: 100vh;
-        width: 240px !important;
-        min-width: 240px !important;
-        transform: translateX(-100%);
-        transition: transform .25s ease !important;
+        z-index: 1055 !important;
+        height: 100vh !important;
+        width: 256px !important;
+        min-width: 256px !important;
+        max-width: 82vw !important;
+        transform: translateX(-105%) !important;
+        transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        box-shadow: none !important;
     }
 
     #accordionSidebar.mobile-open,
-    body.sidebar-toggled #accordionSidebar.toggled {
-        transform: translateX(0);
+    body.sidebar-toggled #accordionSidebar.mobile-open {
+        transform: translateX(0) !important;
+        box-shadow: 14px 0 42px rgba(42, 7, 17, 0.38) !important;
     }
 
+    #accordionSidebar .menu-label,
+    #accordionSidebar .menu-arrow,
+    #accordionSidebar .sidebar-heading,
     #accordionSidebar.toggled .menu-label,
     #accordionSidebar.toggled .menu-arrow,
     #accordionSidebar.toggled .sidebar-heading {
         display: inline-block !important;
+        opacity: 1 !important;
+    }
+
+    #accordionSidebar .sidebar-toggle-wrapper {
+        display: none !important;
+    }
+
+    .sidebar-mobile-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        background: rgba(34, 8, 14, 0.52);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s ease;
+    }
+
+    .sidebar-mobile-backdrop.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .sidebar-mobile-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 10;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        cursor: pointer;
     }
 
 }
@@ -2205,24 +2262,56 @@ document.addEventListener(
         ================================================= */
 
         const mobileToggleBtn = document.getElementById('sidebarToggleTop');
+        const mobileBackdrop = document.getElementById('sidebarMobileBackdrop');
+        const mobileCloseBtn = document.getElementById('sidebarMobileClose');
+
+        function setMobileSidebar(open) {
+            if (!sidebar) return;
+            sidebar.classList.toggle('mobile-open', open);
+            if (mobileBackdrop) {
+                mobileBackdrop.classList.toggle('is-visible', open);
+            }
+            if (mobileToggleBtn) {
+                mobileToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
 
         if (sidebar && mobileToggleBtn) {
             mobileToggleBtn.addEventListener('click', function (e) {
                 if (window.innerWidth < 768) {
                     e.preventDefault();
                     e.stopPropagation();
-                    sidebar.classList.toggle('mobile-open');
-                    document.body.classList.toggle('sidebar-toggled', sidebar.classList.contains('mobile-open'));
+                    setMobileSidebar(!sidebar.classList.contains('mobile-open'));
                 }
             });
         }
+
+        if (mobileBackdrop) {
+            mobileBackdrop.addEventListener('click', function () {
+                setMobileSidebar(false);
+            });
+        }
+
+        if (mobileCloseBtn) {
+            mobileCloseBtn.addEventListener('click', function () {
+                setMobileSidebar(false);
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && sidebar && sidebar.classList.contains('mobile-open')) {
+                setMobileSidebar(false);
+            }
+        });
 
         window.addEventListener('resize', function () {
             if (!sidebar) return;
 
             setTimeout(function () {
                 if (window.innerWidth >= 768) {
-                    sidebar.classList.remove('mobile-open', 'toggled');
+                    setMobileSidebar(false);
+                    sidebar.classList.remove('toggled');
                     document.body.classList.remove('sidebar-toggled');
                     updateSidebar();
                 } else if (!sidebar.classList.contains('mobile-open')) {

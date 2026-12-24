@@ -146,9 +146,11 @@ class BookingController extends Controller
     }
 
     /** GET /booking/{booking}/nota/pdf : unduh nota reservasi dalam format PDF */
-    public function notaPdf(Reservasi $booking)
+    public function notaPdf(Request $request, Reservasi $booking)
     {
-        $this->pastikanMilikSendiri($booking);
+        if (! ($request->hasValidSignature() || $request->hasValidSignature(false))) {
+            $this->pastikanMilikSendiri($booking);
+        }
 
         $booking->load(['perawatans', 'pegawai', 'pembayaran', 'pelanggan.user']);
 

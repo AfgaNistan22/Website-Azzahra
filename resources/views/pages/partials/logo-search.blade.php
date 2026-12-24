@@ -2,19 +2,35 @@
 <div class="logo-section">
     <div class="container logo-content">
 
-        {{-- LOGO DAN NAMA SALON --}}
-        <a href="{{ route('home') }}" class="brand">
-            <img
-                src="{{ asset('template/img/logoicon.png') }}"
-                alt="Logo Azzahra Salon & Spa Muslimah"
-                onerror="this.onerror=null; this.src='{{ asset('template/img/service-default.png') }}';"
-            >
+        <div class="logo-brand-row">
+            {{-- LOGO DAN NAMA SALON --}}
+            <a href="{{ route('home') }}" class="brand">
+                <img
+                    src="{{ asset('template/img/logoicon.png') }}"
+                    alt="Logo Azzahra Salon & Spa Muslimah"
+                    onerror="this.onerror=null; this.src='{{ asset('template/img/service-default.png') }}';"
+                >
 
-            <div class="brand-text">
-                <span class="brand-name">Azzahra Salon &amp; Spa</span>
-                <p>Always Syar'i in Beauty 🌸</p>
-            </div>
-        </a>
+                <div class="brand-text">
+                    <span class="brand-name">Azzahra Salon &amp; Spa</span>
+                    <p>Always Syar'i in Beauty 🌸</p>
+                </div>
+            </a>
+
+            {{-- HAMBURGER MENU MOBILE DI POJOK KANAN ATAS --}}
+            <button type="button"
+                    id="publicMobileNavToggle"
+                    class="public-hamburger d-md-none"
+                    aria-label="Buka menu navigasi"
+                    aria-expanded="false"
+                    aria-controls="publicMainNav">
+                <span class="hamburger-lines" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+        </div>
 
         {{-- PENCARIAN LAYANAN --}}
         <form action="{{ route('home') }}" method="GET" class="search-box">
@@ -48,6 +64,68 @@
         align-items: center;
         justify-content: space-between;
         gap: 30px;
+    }
+
+    .logo-brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .public-hamburger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border: 1px solid #ead5dc;
+        border-radius: 12px;
+        background: #fff8fa;
+        color: #7c1013;
+        cursor: pointer;
+        transition: background-color .22s ease, border-color .22s ease, transform .2s ease;
+    }
+
+    .public-hamburger:hover,
+    .public-hamburger.is-active {
+        background: #7c1013;
+        border-color: #7c1013;
+    }
+
+    .hamburger-lines {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 18px;
+        height: 13px;
+    }
+
+    .hamburger-lines span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: #7c1013;
+        transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1), opacity .2s ease, background-color .2s ease;
+        transform-origin: center;
+    }
+
+    .public-hamburger:hover .hamburger-lines span,
+    .public-hamburger.is-active .hamburger-lines span {
+        background: #ffffff;
+    }
+
+    .public-hamburger.is-active .hamburger-lines span:nth-child(1) {
+        transform: translateY(5.5px) rotate(45deg);
+    }
+    .public-hamburger.is-active .hamburger-lines span:nth-child(2) {
+        opacity: 0;
+    }
+    .public-hamburger.is-active .hamburger-lines span:nth-child(3) {
+        transform: translateY(-5.5px) rotate(-45deg);
     }
 
     .brand {

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Reservasi;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Layanan notifikasi terpusat untuk WhatsApp, SMS, dan Notifikasi Admin/CS Bot.
@@ -152,7 +153,7 @@ class NotifikasiService
         $jam           = substr((string) $reservasi->jam_mulai, 0, 5) . ' - ' . substr((string) $reservasi->jam_selesai, 0, 5) . ' WIB';
         $terapis       = $reservasi->pegawai->nama ?? '-';
         $total         = number_format((int) ($reservasi->pembayaran->jumlah ?? 0), 0, ',', '.');
-        $linkNota      = route('booking.nota.pdf', $reservasi->id);
+        $linkNota      = url(URL::signedRoute('booking.nota.pdf', ['booking' => $reservasi->id], absolute: false));
 
         $pesanPelanggan = "Halo {$namaPelanggan},\n"
             . "Reservasi Anda di *Azzahra Salon & Spa Muslimah* berhasil dibuat!\n\n"
@@ -202,7 +203,7 @@ class NotifikasiService
         $jam           = substr((string) $reservasi->jam_mulai, 0, 5) . ' - ' . substr((string) $reservasi->jam_selesai, 0, 5) . ' WIB';
         $terapis       = $reservasi->pegawai->nama ?? '-';
         $total         = number_format((int) ($reservasi->pembayaran->jumlah ?? 0), 0, ',', '.');
-        $linkNota      = route('booking.nota.pdf', $reservasi->id);
+        $linkNota      = url(URL::signedRoute('booking.nota.pdf', ['booking' => $reservasi->id], absolute: false));
 
         $daftarLayanan = $reservasi->perawatans->map(function ($p) {
             $qty = (int) ($p->pivot->jumlah ?? 1);
@@ -410,7 +411,7 @@ class NotifikasiService
             . "Layanan:\n{$daftarLayanan}\n"
             . "----------------------------------------\n"
             . "Total Biaya  : *Rp {$total}*\n"
-            . "Unduh Nota PDF: " . route('booking.nota.pdf', $reservasi->id) . "\n\n"
+            . "Unduh Nota PDF: " . url(URL::signedRoute('booking.nota.pdf', ['booking' => $reservasi->id], absolute: false)) . "\n\n"
             . "Terima kasih telah mempercayakan perawatan Anda bersama Azzahra Salon & Spa Muslimah.";
 
         return 'https://wa.me/' . ($nomorWa ?: self::ADMIN_WA) . '?text=' . rawurlencode($teks);

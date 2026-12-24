@@ -145,13 +145,39 @@
         .navigation .nav-dropdown-menu::after { display: none; }
     }
 
+    @media (max-width: 767.98px) {
+        .navigation {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            padding: 0 !important;
+            border-bottom: 0 !important;
+            transition: max-height .36s cubic-bezier(0.22, 1, 0.36, 1), opacity .26s ease;
+        }
+        .navigation.is-mobile-open {
+            max-height: 900px;
+            opacity: 1;
+            padding: 10px 0 14px !important;
+        }
+        .navigation ul {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 2px;
+        }
+        .navigation ul li a {
+            padding: 10px 14px !important;
+            border-radius: 8px;
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+        .navigation,
         .navigation .nav-dropdown-menu,
         .navigation .nav-dropdown-caret { transition: none; }
     }
 </style>
 
-<nav class="navigation">
+<nav class="navigation" id="publicMainNav">
     <div class="container">
         <ul>
 
@@ -343,6 +369,26 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+
+        /* ---------- Hamburger Menu Mobile (Pojok Kanan Atas) ---------- */
+        var mobileNavToggle = document.getElementById('publicMobileNavToggle');
+        var mainNav = document.getElementById('publicMainNav');
+
+        if (mobileNavToggle && mainNav) {
+            mobileNavToggle.addEventListener('click', function () {
+                var open = mainNav.classList.toggle('is-mobile-open');
+                mobileNavToggle.classList.toggle('is-active', open);
+                mobileNavToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 768 && mainNav.classList.contains('is-mobile-open')) {
+                    mainNav.classList.remove('is-mobile-open');
+                    mobileNavToggle.classList.remove('is-active');
+                    mobileNavToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
 
         /* ---------- Dropdown (Layanan, Tentang kami, Booking) ---------- */
         var dropdowns = document.querySelectorAll('.navigation .nav-dropdown');

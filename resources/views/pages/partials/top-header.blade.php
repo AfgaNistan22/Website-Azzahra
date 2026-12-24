@@ -49,7 +49,7 @@
 
         <p class="ph-tagline">
             <i class="fas fa-spa"></i>
-            <span>Always Syar'i in Beauty 🌸 &mdash; Kehalalan produk &amp; privasi muslimah</span>
+            <span>Always Syar'i in Beauty 🌸<span class="d-none d-sm-inline"> &mdash; Kehalalan produk &amp; privasi muslimah</span></span>
         </p>
 
         <div class="ph-actions">
