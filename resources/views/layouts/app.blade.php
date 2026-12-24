@@ -346,18 +346,24 @@
             }
             .summary-label-elite {
                 font-size: 10px !important;
+                line-height: 1.25 !important;
+                letter-spacing: 0.2px !important;
             }
             .summary-value-elite {
                 font-size: 18px !important;
-                margin: 2px 0 !important;
+                line-height: 1.15 !important;
+                margin: 3px 0 !important;
+                overflow-wrap: anywhere;
             }
             .summary-description-elite {
                 font-size: 10.5px !important;
+                line-height: 1.3 !important;
             }
             .summary-icon-elite {
-                width: 34px !important;
-                height: 34px !important;
-                font-size: 14px !important;
+                width: 32px !important;
+                height: 32px !important;
+                font-size: 13px !important;
+                flex-shrink: 0 !important;
             }
 
             /* Card, Form & Tabel Admin Mobile */
