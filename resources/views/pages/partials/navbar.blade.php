@@ -146,38 +146,191 @@
     }
 
     @media (max-width: 767.98px) {
-        .navigation {
-            max-height: 0;
-            overflow: hidden;
+        .public-nav-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1058;
+            background: rgba(34, 8, 14, 0.54);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             opacity: 0;
-            padding: 0 !important;
-            border-bottom: 0 !important;
-            transition: max-height .36s cubic-bezier(0.22, 1, 0.36, 1), opacity .26s ease;
+            pointer-events: none;
+            transition: opacity .26s ease;
+        }
+        .public-nav-backdrop.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .navigation {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: auto !important;
+            z-index: 1060 !important;
+            width: 85vw !important;
+            max-width: 340px !important;
+            height: 100vh !important;
+            max-height: 100vh !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            opacity: 1 !important;
+            padding: 0 0 90px !important;
+            background: linear-gradient(180deg, #64172D 0%, #480e1f 100%) !important;
+            box-shadow: -12px 0 38px rgba(28, 4, 11, 0.42);
+            transform: translateX(105%);
+            transition: transform .32s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
         .navigation.is-mobile-open {
-            max-height: 900px;
-            opacity: 1;
-            padding: 10px 0 14px !important;
+            transform: translateX(0);
+        }
+        .navigation .container {
+            padding: 0 14px !important;
         }
         .navigation ul {
             flex-direction: column !important;
             align-items: stretch !important;
-            gap: 2px;
+            gap: 4px;
+            padding-top: 8px;
         }
         .navigation ul li a {
-            padding: 10px 14px !important;
+            padding: 12px 14px !important;
+            border-radius: 10px;
+            font-size: 14.5px !important;
+        }
+        .mobile-drawer-head {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px 16px 14px;
+            margin-bottom: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid rgba(217, 172, 79, 0.25);
+        }
+        .mobile-drawer-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #fff;
+        }
+        .mobile-drawer-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.22);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .mobile-drawer-auth {
+            display: flex;
+            gap: 8px;
+        }
+        .mobile-drawer-auth a {
+            flex: 1;
+            text-align: center;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .mobile-drawer-auth .btn-masuk {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+        .mobile-drawer-auth .btn-daftar {
+            background: #d4ad5a;
+            color: #3a0d12;
+        }
+        .mobile-drawer-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+        }
+        .mobile-drawer-user img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #d4ad5a;
+        }
+        .mobile-drawer-user-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .mobile-drawer-user-links a,
+        .mobile-drawer-user-links button {
+            padding: 7px 10px;
             border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: none;
+            text-decoration: none;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
+        .public-nav-backdrop,
         .navigation,
         .navigation .nav-dropdown-menu,
-        .navigation .nav-dropdown-caret { transition: none; }
+        .navigation .nav-dropdown-caret { transition: none !important; }
     }
 </style>
 
+<div class="public-nav-backdrop d-md-none" id="publicNavBackdrop" aria-hidden="true"></div>
+
 <nav class="navigation" id="publicMainNav">
+    <div class="mobile-drawer-head d-md-none">
+        <div class="mobile-drawer-top">
+            <span style="font-weight: 700; font-size: 14px; letter-spacing: .3px;">
+                <i class="fas fa-spa mr-1" style="color:#d4ad5a;"></i> Menu Azzahra
+            </span>
+            <button type="button" id="publicDrawerClose" class="mobile-drawer-close" aria-label="Tutup menu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        @guest
+            <div class="mobile-drawer-auth">
+                <a href="{{ route('login') }}" class="btn-masuk">Masuk</a>
+                @if (Route::has('register'))
+                    <a href="{{ route('register') }}" class="btn-daftar">Daftar</a>
+                @endif
+            </div>
+        @else
+            @php
+                $drawerUser = auth()->user();
+                $drawerPhoto = !empty($drawerUser->photo)
+                    ? (\Illuminate\Support\Str::startsWith($drawerUser->photo, ['http://', 'https://']) ? $drawerUser->photo : \Illuminate\Support\Facades\Storage::url($drawerUser->photo))
+                    : asset('template/img/undraw_profile.svg');
+            @endphp
+            <div class="mobile-drawer-user">
+                <img src="{{ $drawerPhoto }}" alt="{{ $drawerUser->name }}">
+                <div style="min-width:0;">
+                    <div style="font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ $drawerUser->name }}</div>
+                    <div style="font-size:11px; color:#ecc982;">{{ $drawerUser->isAdmin() ? 'Admin' : 'Pelanggan' }}</div>
+                </div>
+            </div>
+            <div class="mobile-drawer-user-links">
+                <a href="{{ url('/profile') }}"><i class="fas fa-user mr-1"></i> Profil</a>
+                @if ($drawerUser->isAdmin())
+                    <a href="{{ route('dashboard') }}"><i class="fas fa-tachometer-alt mr-1"></i> Dashboard</a>
+                @else
+                    <a href="{{ url('/change') }}"><i class="fas fa-key mr-1"></i> Kata Sandi</a>
+                @endif
+            </div>
+        @endguest
+    </div>
     <div class="container">
         <ul>
 
@@ -370,25 +523,52 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 
-        /* ---------- Hamburger Menu Mobile (Pojok Kanan Atas) ---------- */
+        /* ---------- Mobile App Drawer (Pojok Kanan Atas + Bottom Nav Menu) ---------- */
         var mobileNavToggle = document.getElementById('publicMobileNavToggle');
+        var bottomNavMenuBtn = document.getElementById('bottomNavMenuBtn');
+        var publicDrawerClose = document.getElementById('publicDrawerClose');
+        var publicNavBackdrop = document.getElementById('publicNavBackdrop');
         var mainNav = document.getElementById('publicMainNav');
+
+        function setPublicDrawer(open) {
+            if (!mainNav) return;
+            mainNav.classList.toggle('is-mobile-open', open);
+            if (publicNavBackdrop) publicNavBackdrop.classList.toggle('is-visible', open);
+            if (mobileNavToggle) {
+                mobileNavToggle.classList.toggle('is-active', open);
+                mobileNavToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
 
         if (mobileNavToggle && mainNav) {
             mobileNavToggle.addEventListener('click', function () {
-                var open = mainNav.classList.toggle('is-mobile-open');
-                mobileNavToggle.classList.toggle('is-active', open);
-                mobileNavToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            });
-
-            window.addEventListener('resize', function () {
-                if (window.innerWidth >= 768 && mainNav.classList.contains('is-mobile-open')) {
-                    mainNav.classList.remove('is-mobile-open');
-                    mobileNavToggle.classList.remove('is-active');
-                    mobileNavToggle.setAttribute('aria-expanded', 'false');
-                }
+                setPublicDrawer(!mainNav.classList.contains('is-mobile-open'));
             });
         }
+        if (bottomNavMenuBtn && mainNav) {
+            bottomNavMenuBtn.addEventListener('click', function () {
+                setPublicDrawer(!mainNav.classList.contains('is-mobile-open'));
+            });
+        }
+        if (publicDrawerClose) {
+            publicDrawerClose.addEventListener('click', function () { setPublicDrawer(false); });
+        }
+        if (publicNavBackdrop) {
+            publicNavBackdrop.addEventListener('click', function () { setPublicDrawer(false); });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && mainNav && mainNav.classList.contains('is-mobile-open')) {
+                setPublicDrawer(false);
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 768 && mainNav && mainNav.classList.contains('is-mobile-open')) {
+                setPublicDrawer(false);
+            }
+        });
 
         /* ---------- Dropdown (Layanan, Tentang kami, Booking) ---------- */
         var dropdowns = document.querySelectorAll('.navigation .nav-dropdown');

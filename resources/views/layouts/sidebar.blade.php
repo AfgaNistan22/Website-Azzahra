@@ -1971,14 +1971,72 @@
         box-shadow: 14px 0 42px rgba(42, 7, 17, 0.38) !important;
     }
 
+    #accordionSidebar .sidebar-brand {
+        width: 100% !important;
+        height: 76px !important;
+        min-height: 76px !important;
+        padding: 10px 52px 10px 18px !important;
+        justify-content: flex-start !important;
+    }
+
+    #accordionSidebar .sidebar-brand-logo {
+        justify-content: flex-start !important;
+    }
+
+    #accordionSidebar #sidebarLogo {
+        max-height: 44px !important;
+        width: auto !important;
+    }
+
+    #accordionSidebar .sidebar-heading {
+        display: block !important;
+        text-align: left !important;
+        padding: 14px 18px 6px !important;
+        width: 100% !important;
+    }
+
+    #accordionSidebar .nav-item {
+        width: 100% !important;
+    }
+
+    #accordionSidebar .nav-item .nav-link.premium-menu,
+    #accordionSidebar.toggled .nav-item .nav-link.premium-menu {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        width: calc(100% - 20px) !important;
+        margin: 2px 10px !important;
+        padding: 10px 12px !important;
+        gap: 12px !important;
+    }
+
+    #accordionSidebar .menu-icon,
+    #accordionSidebar.toggled .menu-icon {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
     #accordionSidebar .menu-label,
-    #accordionSidebar .menu-arrow,
-    #accordionSidebar .sidebar-heading,
-    #accordionSidebar.toggled .menu-label,
-    #accordionSidebar.toggled .menu-arrow,
-    #accordionSidebar.toggled .sidebar-heading {
+    #accordionSidebar.toggled .menu-label {
         display: inline-block !important;
         opacity: 1 !important;
+        flex: 1 1 auto !important;
+        text-align: left !important;
+        font-size: 13.5px !important;
+    }
+
+    #accordionSidebar .menu-arrow,
+    #accordionSidebar.toggled .menu-arrow {
+        display: inline-flex !important;
+        opacity: 1 !important;
+        margin-left: auto !important;
     }
 
     #accordionSidebar .sidebar-toggle-wrapper {
@@ -2262,11 +2320,14 @@ document.addEventListener(
         ================================================= */
 
         const mobileToggleBtn = document.getElementById('sidebarToggleTop');
+        const adminBottomMenuBtn = document.getElementById('adminBottomMenuBtn');
         const mobileBackdrop = document.getElementById('sidebarMobileBackdrop');
         const mobileCloseBtn = document.getElementById('sidebarMobileClose');
 
         function setMobileSidebar(open) {
             if (!sidebar) return;
+            sidebar.classList.remove('toggled');
+            document.body.classList.remove('sidebar-toggled');
             sidebar.classList.toggle('mobile-open', open);
             if (mobileBackdrop) {
                 mobileBackdrop.classList.toggle('is-visible', open);
@@ -2284,6 +2345,14 @@ document.addEventListener(
                     e.stopPropagation();
                     setMobileSidebar(!sidebar.classList.contains('mobile-open'));
                 }
+            });
+        }
+
+        if (sidebar && adminBottomMenuBtn) {
+            adminBottomMenuBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                setMobileSidebar(!sidebar.classList.contains('mobile-open'));
             });
         }
 

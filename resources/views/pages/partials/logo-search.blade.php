@@ -17,23 +17,35 @@
                 </div>
             </a>
 
-            {{-- HAMBURGER MENU MOBILE DI POJOK KANAN ATAS --}}
-            <button type="button"
-                    id="publicMobileNavToggle"
-                    class="public-hamburger d-md-none"
-                    aria-label="Buka menu navigasi"
-                    aria-expanded="false"
-                    aria-controls="publicMainNav">
-                <span class="hamburger-lines" aria-hidden="true">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </span>
-            </button>
+            <div class="logo-actions d-md-none">
+                {{-- SEARCH TOGGLE MOBILE --}}
+                <button type="button"
+                        id="publicMobileSearchToggle"
+                        class="public-search-toggle"
+                        aria-label="Cari perawatan"
+                        aria-expanded="false"
+                        aria-controls="publicSearchForm">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                </button>
+
+                {{-- HAMBURGER MENU MOBILE DI POJOK KANAN ATAS --}}
+                <button type="button"
+                        id="publicMobileNavToggle"
+                        class="public-hamburger"
+                        aria-label="Buka menu navigasi"
+                        aria-expanded="false"
+                        aria-controls="publicMainNav">
+                    <span class="hamburger-lines" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </button>
+            </div>
         </div>
 
         {{-- PENCARIAN LAYANAN --}}
-        <form action="{{ route('home') }}" method="GET" class="search-box">
+        <form action="{{ route('home') }}" method="GET" class="search-box" id="publicSearchForm">
             <input
                 type="search"
                 name="search"
@@ -51,10 +63,9 @@
     </div>
 </div>
 
-@push('styles')
 <style>
     .logo-section {
-        padding: 20px 0;
+        padding: 16px 0;
         background: #fff;
         border-bottom: 1px solid #f3e4e9;
     }
@@ -63,15 +74,44 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 30px;
+        gap: 24px;
     }
 
     .logo-brand-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
         min-width: 0;
+    }
+
+    .logo-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .public-search-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border: 1px solid #ead5dc;
+        border-radius: 12px;
+        background: #fff8fa;
+        color: #7c1013;
+        cursor: pointer;
+        transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .public-search-toggle.is-active,
+    .public-search-toggle:hover {
+        background: #7c1013;
+        border-color: #7c1013;
+        color: #ffffff;
     }
 
     .public-hamburger {
@@ -206,33 +246,81 @@
         background: #8b102e;
     }
 
-    @media (max-width: 767px) {
+    @media (max-width: 767.98px) {
         .logo-section {
-            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            padding: 10px 0;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 4px 18px rgba(80, 19, 34, 0.06);
         }
 
         .logo-content {
             flex-direction: column;
             align-items: stretch;
-            gap: 16px;
+            gap: 0;
+        }
+
+        .logo-brand-row {
+            width: 100%;
+        }
+
+        .brand {
+            gap: 10px;
+            flex: 1 1 auto;
+            min-width: 0;
         }
 
         .brand img {
-            width: 52px;
-            height: 52px;
+            width: 38px;
+            height: 38px;
+            max-width: 38px;
         }
 
-        .brand-text h1 {
-            font-size: 19px;
+        .brand-text .brand-name {
+            font-size: 15px;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .brand-text p {
-            font-size: 11px;
+            font-size: 10.5px;
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .search-box {
+            display: none !important;
             width: 100%;
+            margin-top: 10px;
+        }
+
+        .search-box.is-open {
+            display: flex !important;
         }
     }
 </style>
-@endpush
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var searchToggle = document.getElementById('publicMobileSearchToggle');
+    var searchForm = document.getElementById('publicSearchForm');
+    if (searchToggle && searchForm) {
+        searchToggle.addEventListener('click', function () {
+            var open = searchForm.classList.toggle('is-open');
+            searchToggle.classList.toggle('is-active', open);
+            searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                var input = searchForm.querySelector('input');
+                if (input) setTimeout(function () { input.focus(); }, 100);
+            }
+        });
+    }
+});
+</script>

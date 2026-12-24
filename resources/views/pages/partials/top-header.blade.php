@@ -44,7 +44,7 @@
     }
 @endphp
 
-<header class="ph">
+<header class="ph d-none d-md-block">
     <div class="container ph-inner">
 
         <p class="ph-tagline">

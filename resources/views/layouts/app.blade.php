@@ -274,6 +274,163 @@
             }
         }
 
+        /* ================= ADMIN MOBILE APP SHELL & CONTENT ================= */
+        @media (max-width: 767.98px) {
+            body {
+                padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+                font-size: 13.5px;
+            }
+            .container-fluid {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+            }
+            .topbar-elite {
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 1035 !important;
+                margin-bottom: 12px !important;
+                padding: 8px 12px !important;
+                height: 58px !important;
+            }
+            .scroll-to-top {
+                bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+                right: 14px !important;
+            }
+            .modern-header-elite {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 10px !important;
+                padding: 14px 16px !important;
+                border-radius: 14px !important;
+                margin-bottom: 12px !important;
+            }
+            .header-icon-elite {
+                display: none !important;
+            }
+            .page-title-elite {
+                font-size: 17px !important;
+                line-height: 1.3 !important;
+            }
+            .page-subtitle-elite {
+                font-size: 12px !important;
+            }
+            .header-actions {
+                width: 100%;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .header-actions .btn {
+                flex: 1 1 auto;
+                justify-content: center;
+                min-height: 38px;
+                font-size: 12.5px !important;
+            }
+
+            /* Grid 2 kolom untuk Summary KPI di semua halaman Admin CRUD */
+            .summary-row {
+                margin-left: -5px !important;
+                margin-right: -5px !important;
+            }
+            .summary-row > [class*="col-"] {
+                flex: 0 0 50% !important;
+                max-width: 50% !important;
+                padding-left: 5px !important;
+                padding-right: 5px !important;
+                margin-bottom: 10px !important;
+            }
+            .summary-card-elite {
+                padding: 12px !important;
+                min-height: auto !important;
+                border-radius: 12px !important;
+            }
+            .summary-label-elite {
+                font-size: 10px !important;
+            }
+            .summary-value-elite {
+                font-size: 18px !important;
+                margin: 2px 0 !important;
+            }
+            .summary-description-elite {
+                font-size: 10.5px !important;
+            }
+            .summary-icon-elite {
+                width: 34px !important;
+                height: 34px !important;
+                font-size: 14px !important;
+            }
+
+            /* Card, Form & Tabel Admin Mobile */
+            .card,
+            .modern-card-elite {
+                border-radius: 14px !important;
+                margin-bottom: 12px !important;
+            }
+            .card-header,
+            .modern-card-header-elite {
+                padding: 12px 14px !important;
+            }
+            .card-body,
+            .modern-card-body-elite {
+                padding: 14px !important;
+            }
+            .form-control {
+                min-height: 40px;
+                font-size: 13.5px !important;
+            }
+            .table-responsive {
+                -webkit-overflow-scrolling: touch;
+            }
+            .table th,
+            .table td {
+                padding: 8px 10px !important;
+                font-size: 12.5px !important;
+            }
+        }
+
+        .admin-bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1045;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            height: calc(62px + env(safe-area-inset-bottom, 0px));
+            padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(217, 172, 79, 0.3);
+            box-shadow: 0 -6px 22px rgba(124, 16, 19, 0.08);
+        }
+
+        .admin-bnav-item {
+            flex: 1 1 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-height: 46px;
+            border: none;
+            background: transparent;
+            color: #7a6068;
+            font-size: 10.5px;
+            font-weight: 600;
+            text-decoration: none !important;
+        }
+
+        .admin-bnav-item i {
+            font-size: 16px;
+        }
+
+        .admin-bnav-item.is-active {
+            color: #7c1013;
+            font-weight: 700;
+        }
+
 
     </style>
 
@@ -403,6 +560,34 @@
         <i class="fas fa-angle-up"></i>
 
     </a>
+
+    {{-- =========================================================
+        ADMIN MOBILE BOTTOM NAVIGATION
+    ========================================================== --}}
+    @if(auth()->user()?->isAdmin())
+    <nav class="admin-bottom-nav d-md-none" aria-label="Navigasi admin mobile">
+        <a href="{{ route('dashboard') }}" class="admin-bnav-item {{ request()->is('dashboard*') ? 'is-active' : '' }}">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ route('reservasi.index') }}" class="admin-bnav-item {{ request()->is('reservasi*') ? 'is-active' : '' }}">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Reservasi</span>
+        </a>
+        <a href="{{ route('pembayaran.index') }}" class="admin-bnav-item {{ request()->is('pembayaran*') ? 'is-active' : '' }}">
+            <i class="fas fa-wallet"></i>
+            <span>Bayar</span>
+        </a>
+        <a href="{{ route('pelanggan.index') }}" class="admin-bnav-item {{ request()->is('pelanggan*') ? 'is-active' : '' }}">
+            <i class="fas fa-users"></i>
+            <span>Pelanggan</span>
+        </a>
+        <button type="button" class="admin-bnav-item" id="adminBottomMenuBtn" aria-label="Buka menu admin">
+            <i class="fas fa-bars"></i>
+            <span>Menu</span>
+        </button>
+    </nav>
+    @endif
 
 
     {{-- =========================================================

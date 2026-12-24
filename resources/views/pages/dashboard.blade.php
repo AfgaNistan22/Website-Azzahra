@@ -2050,53 +2050,98 @@
     @media (max-width: 768px) {
 
         .container-fluid {
-
-            padding-left: 15px !important;
-
-            padding-right: 15px !important;
-
+            padding-left: 10px !important;
+            padding-right: 10px !important;
+            padding-top: 6px !important;
         }
 
         .dashboard-header {
+            padding: 16px 18px !important;
+            border-radius: 14px !important;
+            margin-bottom: 14px !important;
+        }
 
-            padding: 24px;
-
-            border-radius: var(--radius-lg);
-
+        .dashboard-header .header-label {
+            font-size: 10px !important;
+            padding: 4px 10px !important;
+            margin-bottom: 8px !important;
         }
 
         .dashboard-header h1 {
+            font-size: 17px !important;
+            line-height: 1.3 !important;
+            margin-bottom: 4px !important;
+        }
 
-            font-size: 21px;
-
+        .dashboard-header p {
+            font-size: 11.5px !important;
+            line-height: 1.45 !important;
+            margin-bottom: 0 !important;
         }
 
         .header-icon {
-
             display: none;
+        }
 
+        /* Grid 2 kolom ala aplikasi mobile untuk kartu KPI */
+        .row.mb-4 {
+            margin-left: -6px !important;
+            margin-right: -6px !important;
+            margin-bottom: 10px !important;
+        }
+
+        .row.mb-4 > [class*="col-"] {
+            flex: 0 0 50% !important;
+            max-width: 50% !important;
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+            margin-bottom: 10px !important;
+        }
+
+        .modern-stat-card {
+            padding: 14px 12px !important;
+            min-height: auto !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 10px !important;
+            border-radius: 14px !important;
+        }
+
+        .modern-stat-card .stat-icon {
+            width: 38px !important;
+            height: 38px !important;
+            min-width: 38px !important;
+            border-radius: 11px !important;
+            font-size: 15px !important;
+            margin-right: 0 !important;
+        }
+
+        .modern-stat-card .stat-title {
+            font-size: 10px !important;
+            letter-spacing: 0.4px !important;
+        }
+
+        .modern-stat-card .stat-content h3 {
+            font-size: 20px !important;
+            margin: 2px 0 !important;
+        }
+
+        .modern-stat-card .stat-content small {
+            font-size: 10.5px !important;
         }
 
         .modern-card-header {
-
             align-items: flex-start;
-
             flex-direction: column;
-
             gap: 12px;
-
         }
 
         .modern-table {
-
             min-width: 850px;
-
         }
 
         .feature-card {
-
-            padding: 18px;
-
+            padding: 14px !important;
         }
 
     }
