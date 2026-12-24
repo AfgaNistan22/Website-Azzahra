@@ -156,7 +156,7 @@
 
         @else
 
-            <div class="pr-empty bkl-reveal">
+            <div class="pr-empty">
                 <i class="fas fa-tags" aria-hidden="true"></i>
                 <h3>Belum ada promo aktif</h3>
                 <p>Promo terbaru akan tampil di sini. Sementara itu, lihat daftar perawatan kami.</p>

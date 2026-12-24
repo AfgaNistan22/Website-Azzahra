@@ -11,7 +11,7 @@
             >
 
             <div class="brand-text">
-                <h1>Azzahra Salon &amp; Spa</h1>
+                <span class="brand-name">Azzahra Salon &amp; Spa</span>
                 <p>Always Syar'i in Beauty 🌸</p>
             </div>
         </a>
@@ -67,7 +67,8 @@
         border-radius: 12px;
     }
 
-    .brand-text h1 {
+    .brand-text .brand-name {
+        display: block;
         margin: 0;
         color: #501322;
         font-size: 23px;

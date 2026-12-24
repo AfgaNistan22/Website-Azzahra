@@ -1,0 +1,298 @@
+================================================================================
+CATATAN LENGKAP PENJELASAN KODE PROGRAM UNTUK PENYUSUNAN SKRIPSI
+SISTEM INFORMASI MANAJEMEN & RESERVASI AZZAHRA SALON & SPA MUSLIMAH
+================================================================================
+Teknologi Utama : Laravel 12.x | PHP 8.2+ | MySQL / SQLite | Bootstrap 5 | DomPDF
+Tujuan Dokumen  : Referensi teknis mendalam Bab 3 (Metodologi/Perancangan),
+                  Bab 4 (Implementasi & Pengujian), dan Persiapan Sidang Skripsi.
+================================================================================
+
+DAFTAR ISI:
+1. ARSITEKTUR SISTEM (POLA MVC + SERVICE LAYER + OBSERVER)
+2. PENJELASAN DETAIL SETIAP FILE & MODUL YANG DIBUAT / DIREVISI
+   2.1.  app/Services/PenjadwalanReservasi.php (Algoritma Inti Penjadwalan)
+   2.2.  app/Services/NotifikasiService.php (Integrasi WhatsApp, SMS, & Alert Admin)
+   2.3.  app/Http/Controllers/BookingController.php (Transaksi Pelanggan & Tamu)
+   2.4.  app/Http/Controllers/PembayaranController.php (Verifikasi & Penolakan Admin)
+   2.5.  app/Http/Controllers/JadwalTerapisController.php (Kalender & Blokir Tanggal Penuh)
+   2.6.  app/Http/Controllers/WhatsAppBotController.php (Webhook Bot Lupa Password)
+   2.7.  app/Http/Controllers/DashboardController.php (Optimasi Agregasi & Notifikasi)
+   2.8.  app/Http/Controllers/AuthController.php (Keamanan Login & Validasi Email DNS)
+   2.9.  app/Http/Controllers/TestimoniController.php (Integritas Ulasan Pelanggan)
+   2.10. app/Http/Middleware/NonAdminMiddleware.php (Pemisahan Hak Akses Admin)
+   2.11. app/Observers/PembayaranObserver.php (Sinkronisasi Otomatis Keuangan)
+   2.12. app/Console/Commands/BatalkanBookingKedaluwarsa.php (Auto-Cancel Scheduler)
+   2.13. app/Models/Pembayaran.php & app/Models/User.php (Mass Assignment Protection)
+   2.14. app/Helpers/commons.php (Helper Format Mata Uang Rupiah)
+   2.15. routes/web.php & routes/console.php (Routing, Rate Limiting, & Cron)
+   2.16. View & UI: nota_pdf.blade.php, booking/create.blade.php, booking/saya.blade.php,
+         components/pesan.blade.php, layouts/navbar.blade.php, auth/guest.blade.php
+   2.17. tests/Unit/PenjadwalanReservasiTest.php (Unit Testing Algoritma)
+3. PENJELASAN ALUR BISNIS UTAMA (FLOWCHART LOGIKA UNTUK BAB 3)
+4. DAFTAR PENGUJIAN & PERTANYAAN SIDANG SKRIPSI
+
+================================================================================
+1. ARSITEKTUR SISTEM (POLA MVC + SERVICE LAYER + OBSERVER)
+================================================================================
+Aplikasi ini dibangun menggunakan framework Laravel dengan arsitektur berlapis:
+- Model        : Representasi tabel database (Eloquent ORM).
+- View         : Antarmuka pengguna menggunakan Blade Template + Bootstrap 5.
+- Controller   : Pengatur alur HTTP Request dan Response.
+- Service Layer: Memisahkan logika bisnis kompleks (algoritma penjadwalan dan
+                 pengiriman notifikasi) agar dapat digunakan ulang (reusable)
+                 dan mudah diuji secara terpisah (Unit Testing).
+- Observer     : Pendengar event database otomatis (misal saat Pembayaran Lunas,
+                 otomatis mencatat ke tabel Pemasukan tanpa kode berulang).
+- Middleware   : Penjaga gerbang hak akses sebelum request masuk ke Controller.
+
+================================================================================
+2. PENJELASAN DETAIL SETIAP FILE & MODUL YANG DIBUAT / DIREVISI
+================================================================================
+
+--------------------------------------------------------------------------------
+2.1. app/Services/PenjadwalanReservasi.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Menjadi pusat aturan tunggal (Single Source of Truth) untuk pengecekan jadwal
+terapis, perhitungan durasi, validasi jam operasional, dan rekomendasi slot.
+
+PENJELASAN LOGIKA KODE:
+1. Konstanta Operasional:
+   - JAM_BUKA = '09:00', JAM_TUTUP = '17:00', ZONA_WAKTU = 'Asia/Jakarta'.
+   - TOLERANSI_BENTROK = 15 (menit).
+   - LANGKAH_SLOT = 15 (menit) untuk pencarian slot alternatif.
+2. Konversi Waktu ke Integer Menit (`keMenit()` & `keJam()`):
+   - Semua waktu dikonversi menjadi menit sejak tengah malam (09:00 -> 540).
+   - Tujuannya untuk menghindari bug selisih detik/milidetik pada tipe data waktu.
+3. Snapshot Perawatan (`ringkasPerawatan()`):
+   - Mengambil harga & durasi asli dari tabel `perawatan` di server (bukan dari
+     form HTML agar tidak bisa dimanipulasi), lalu menyimpannya sebagai snapshot
+     di tabel pivot `reservasi_perawatan`.
+4. Algoritma Deteksi Bentrok (`cekKetersediaan()`):
+   - Mengambil seluruh reservasi aktif (`status != 'Dibatalkan'`) milik terapis
+     pada tanggal yang sama.
+   - Menghitung irisan waktu (overlap) dengan rumus:
+     `overlap = max(0, min(selesai_baru, akhir_ada) - max(mulai_baru, awal_ada))`
+   - Klasifikasi hasil:
+     * overlap == 0   -> 'tersedia'
+     * overlap <= 15  -> 'tunggu' (pelanggan menunggu sebentar)
+     * overlap > 15   -> 'bentrok' (ditolak)
+5. Algoritma Rekomendasi Slot Terdekat (`cariSlot()`):
+   - Memindai jam 09:00 hingga 17:00 dengan langkah per 15 menit.
+   - Menyaring slot yang bebas bentrok dan belum melewati jam sekarang.
+   - Mengurutkan berdasarkan jarak terkecil `abs(mulai - targetMulai)` dan
+     mengembalikan 3 rekomendasi slot terdekat.
+
+--------------------------------------------------------------------------------
+2.2. app/Services/NotifikasiService.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Layanan terpusat untuk mengirim notifikasi real-time melalui WhatsApp (Fonnte API)
+dan SMS (SMS Gateway API), serta notifikasi khusus Admin (`082136438154`).
+
+PENJELASAN LOGIKA KODE:
+1. `formatWa()`: Menormalisasi nomor HP Indonesia (08xxx / +628xxx) menjadi 628xxx.
+2. `kirimWa()`: Mengirim pesan ke endpoint `WHATSAPP_API_URL` menggunakan header
+   `Authorization: WHATSAPP_API_TOKEN`, mencatat log, dan menyediakan fallback
+   tautan `https://wa.me/...`.
+3. `kirimSms()`: Mengirim pesan ke `SMS_API_URL` menggunakan `SMS_API_KEY`.
+4. `notifikasiReservasiBerhasil()`:
+   - Mengirimkan rincian booking + link unduh Nota PDF ke WA & SMS pelanggan.
+   - Mengirimkan laporan reservasi baru masuk ke WA Admin (`082136438154`).
+5. `notifikasiPembayaranDikonfirmasi()`:
+   - Dipanggil saat Admin memverifikasi pembayaran menjadi Lunas. Mengirimkan
+     Nota Resmi berstatus LUNAS & DIKONFIRMASI beserta link PDF ke WA & SMS pelanggan.
+6. `notifikasiReservasiGagal()` & `notifikasiTroubleAdmin()`:
+   - Memberi tahu pelanggan via WA & SMS jika jadwal bentrok, serta mengirim
+     peringatan error sistem ke WA Admin (`082136438154`) jika terjadi trouble.
+
+--------------------------------------------------------------------------------
+2.3. app/Http/Controllers/BookingController.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Mengatur seluruh alur pemesanan pelanggan (baik yang memiliki akun maupun tamu
+tanpa login), pengecekan jadwal, unggah bukti bayar, pembatalan, dan cetak nota.
+
+PENJELASAN LOGIKA KODE:
+1. Pencegahan Race Condition (`store()`):
+   - Menggunakan `DB::transaction()` dan `Pegawai::whereKey(...)->lockForUpdate()`.
+   - Jika 2 user memesan terapis yang sama pada detik yang sama, transaksi pertama
+     mengunci baris terapis, sedangkan transaksi kedua menunggu dan otomatis
+     ditolak sebagai 'bentrok' setelah pengecekan ulang.
+2. Keamanan Pembayaran (`simpanPembayaran()`):
+   - Mengunggah file bukti bayar ke `storage/app/public/bukti_pembayaran`.
+   - Status pembayaran tetap `'Menunggu'` (tidak langsung Lunas) agar Admin wajib
+     memverifikasi keaslian bukti transfer terlebih dahulu (Anti-Fraud).
+3. Unduh Nota PDF (`notaPdf()`):
+   - Menggunakan library `DomPDF` untuk merender view `nota_pdf.blade.php` menjadi
+     file PDF siap unduh (`Nota-RES-XXXX.pdf`).
+4. Otomatisasi Pembayaran Default (`metodePembayaranAktif()`):
+   - Jika tabel `metode_pembayarans` masih kosong, otomatis menjalankan
+     `MetodePembayaranSeeder` agar rekening transfer & QRIS selalu tersedia.
+5. Proteksi Kepemilikan Data (`pastikanMilikSendiri()`):
+   - Mencegah IDOR: memastikan booking hanya bisa dibuka oleh pemilik akunnya
+     atau tamu yang memiliki ID booking tersebut di `session('booking_tamu')`.
+
+--------------------------------------------------------------------------------
+2.4. app/Http/Controllers/PembayaranController.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Panel Admin untuk mengelola data pembayaran, memverifikasi bukti transfer, atau
+menolak bukti yang tidak valid.
+
+PENJELASAN LOGIKA KODE:
+1. `verifikasi()`: Mengubah status pembayaran menjadi `'Lunas'`, mengubah status
+   reservasi menjadi `'Dikonfirmasi'`, dan memicu `NotifikasiService` untuk
+   mengirim Nota Lunas ke WA & SMS pelanggan.
+2. `tolak()`: Menghapus file bukti transfer yang tidak valid dari storage, mereset
+   `bukti_bayar` menjadi NULL, mencatat alasan penolakan, dan mengembalikan status
+   menjadi `'Menunggu'` agar pelanggan bisa mengunggah ulang bukti yang benar.
+
+--------------------------------------------------------------------------------
+2.5. app/Http/Controllers/JadwalTerapisController.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Menampilkan kalender jadwal terapis bulanan untuk publik secara aman (menjaga
+privasi dengan hanya menampilkan jam dan nama terapis, tanpa nama pelanggan).
+
+PENJELASAN LOGIKA KODE:
+- Menghitung kapasitas total menit kerja harian seluruh terapis aktif
+  (`jumlahTerapisAktif * 480 menit`).
+- Jika total durasi reservasi pada suatu tanggal mencapai kapasitas penuh,
+  tanggal tersebut dimasukkan ke array `$tanggalPenuh` dan diblokir dengan
+  warna **maroon** (`#64172D`) + label **PENUH** di kalender.
+
+--------------------------------------------------------------------------------
+2.6. app/Http/Controllers/WhatsAppBotController.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Endpoint Webhook untuk menerima pesan masuk dari Fonnte dan melayani tanya-jawab
+otomatis fitur **Lupa Password**.
+
+PENJELASAN LOGIKA KODE:
+- Menerima `sender` dan `message` dari Fonnte (`POST /whatsapp/webhook`).
+- Jika user mengirim `"LUPA PASSWORD"`, bot membalas instruksi format balasan.
+- Jika user mengirim `"LUPA PASSWORD email@anda.com"`, bot mencocokkan email
+  dan nomor WA pengirim dengan data di database. Jika cocok, bot membuatkan
+  kata sandi sementara, menyimpannya dalam bentuk Hash, dan mengirimkannya ke WA user.
+
+--------------------------------------------------------------------------------
+2.7. app/Http/Controllers/DashboardController.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Menampilkan statistik KPI salon, grafik 7 hari terakhir, dan notifikasi admin.
+
+PENJELASAN LOGIKA KODE:
+- Optimasi Query: Menggabungkan 10 query hitung status menjadi 1 query agregasi
+  SQL (`COUNT(CASE WHEN ... END)`), serta mengganti loop 7 query chart menjadi
+  1 query `GROUP BY DATE(tanggal)`.
+- Menghitung `$pembayaranMenungguVerifikasi` untuk ditampilkan sebagai banner
+  peringatan di Dashboard Admin.
+
+--------------------------------------------------------------------------------
+2.8. app/Http/Controllers/AuthController.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Menangani registrasi, login, logout, dan pengalihan berdasarkan role.
+
+PENJELASAN LOGIKA KODE:
+- Validasi email menggunakan `'email:rfc,dns'` untuk memastikan domain email benar-
+  benar aktif dan memiliki mail server (MX/A record), mencegah pendaftaran email palsu.
+- Saat Admin login, langsung diarahkan ke `route('dashboard')`.
+
+--------------------------------------------------------------------------------
+2.9. app/Http/Controllers/TestimoniController.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Mengelola ulasan/testimoni pelanggan.
+
+PENJELASAN LOGIKA KODE:
+- Menambahkan validasi integritas bisnis: hanya akun pelanggan yang pernah
+  memiliki reservasi berstatus `'Dikonfirmasi'` atau `'Selesai'` yang diizinkan
+  mengirim ulasan.
+
+--------------------------------------------------------------------------------
+2.10. app/Http/Middleware/NonAdminMiddleware.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Memisahkan lingkungan kerja Admin dan Pelanggan. Jika pengguna dengan `role_id = 1`
+(Admin) mengakses rute tampilan user, middleware ini langsung mengalihkan ke `/dashboard`.
+
+--------------------------------------------------------------------------------
+2.11. app/Observers/PembayaranObserver.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Menjaga sinkronisasi otomatis antara tabel `pembayaran` dan `pemasukan`. Setiap
+kali pembayaran berstatus `'Lunas'` disimpan, observer otomatis memanggil
+`Pemasukan::syncFromPembayaran()`. Jika dibatalkan/dihapus, memanggil `cancelFromPembayaran()`.
+
+--------------------------------------------------------------------------------
+2.12. app/Console/Commands/BatalkanBookingKedaluwarsa.php
+--------------------------------------------------------------------------------
+FUNGSI UTAMA:
+Membatalkan otomatis reservasi berstatus `'Menunggu'` yang:
+1. Sudah melewati tanggal atau jam mulai reservasi.
+2. Sudah dibuat lebih dari 2 jam tanpa unggahan bukti pembayaran.
+Dijalankan secara berkala setiap 30 menit oleh scheduler dan *on-the-fly* saat
+halaman booking/pembayaran dibuka.
+
+--------------------------------------------------------------------------------
+2.13. app/Models/Pembayaran.php & app/Models/User.php
+--------------------------------------------------------------------------------
+- `Pembayaran.php`: Menambahkan `'bukti_bayar'` ke `$fillable` agar path gambar
+  bukti transfer tersimpan di database.
+- `User.php`: Menambahkan `'provider'`, `'provider_id'`, dan `'avatar'` ke `$fillable`
+  untuk mendukung login sosial (Google/Facebook).
+
+--------------------------------------------------------------------------------
+2.14. app/Helpers/commons.php
+--------------------------------------------------------------------------------
+- Fungsi `format_rupiah($angka)` dibungkus dengan `if (!function_exists(...))`
+  untuk memformat angka menjadi format mata uang Indonesia yang rapi (`Rp 50.000`).
+
+--------------------------------------------------------------------------------
+2.15. routes/web.php & routes/console.php
+--------------------------------------------------------------------------------
+- `routes/web.php`: Menerapkan `throttle:6,1` pada login & `throttle:5,1` pada
+  register (anti-brute force), middleware `nonadmin` pada rute user, rute
+  `booking.nota.pdf`, `pembayaran.verifikasi`, `pembayaran.tolak`, dan `whatsapp.webhook`.
+- `routes/console.php`: Menjadwalkan `booking:batalkan-kedaluwarsa` tiap 30 menit,
+  `laporan:harian`, `laporan:bulanan`, dan `promo:nonaktifkan-kedaluwarsa`.
+
+--------------------------------------------------------------------------------
+2.16. Ringkasan Pembaruan Tampilan (Blade Views)
+--------------------------------------------------------------------------------
+- `pages/booking/nota_pdf.blade.php` : Template resmi Nota PDF untuk DomPDF.
+- `pages/booking/create.blade.php`   : Default jam mulai 09:00, input jam:menit
+  dengan tombol Clear & Sekarang, serta auto-default tanggal besok jika sudah lewat jam tutup (17:00).
+- `pages/booking/saya.blade.php`     : Tombol Unduh Nota PDF & progress tahapan verifikasi.
+- `components/pesan.blade.php`       : Global SweetAlert2 untuk menggantikan tooltip
+  validasi bawaan browser di semua form, serta pesan error/sukses seragam.
+- `layouts/navbar.blade.php`         : Lonceng notifikasi Admin dengan badge counter merah.
+- `pages/auth/guest.blade.php`       : Perbaikan lebar container & responsivitas mobile.
+- `pages/partials/profile-index.blade.php` & `top-header.blade.php`: Dukungan tampil
+  foto profil dari kolom `avatar` (Google Login) dan konfirmasi SweetAlert2 saat Keluar.
+
+--------------------------------------------------------------------------------
+2.17. tests/Unit/PenjadwalanReservasiTest.php
+--------------------------------------------------------------------------------
+- Pengujian otomatis (PHPUnit) untuk memverifikasi akurasi konversi jam-menit,
+  validasi batas jam buka/tutup (09:00–17:00), dan penolakan tanggal masa lalu.
+
+================================================================================
+3. PENJELASAN ALUR BISNIS UTAMA (RINGKASAN BAB 3 SKRIPSI)
+================================================================================
+1. Pelanggan (Login/Tamu) memilih layanan, terapis, tanggal, dan jam mulai.
+2. Sistem menjalankan `PenjadwalanReservasi` untuk cek bentrok & mengunci baris
+   terapis (`lockForUpdate`).
+3. Jika tersedia -> Reservasi tersimpan ('Menunggu'), Nota PDF dibuat, Notifikasi
+   WA & SMS terkirim ke Pelanggan serta WA masuk ke Admin (`082136438154`).
+4. Pelanggan mengunggah bukti transfer -> Status tetap 'Menunggu' (menunggu verifikasi).
+5. Notifikasi muncul di lonceng Navbar & Dashboard Admin.
+6. Admin memeriksa bukti -> Klik "Verifikasi Lunas" -> Status menjadi Lunas &
+   Dikonfirmasi, `PembayaranObserver` mencatat ke Pemasukan, dan Nota Resmi Lunas
+   otomatis dikirim ke WA & SMS Pelanggan.
+
+================================================================================
+AKHIR CATATAN SKRIPSI
+================================================================================

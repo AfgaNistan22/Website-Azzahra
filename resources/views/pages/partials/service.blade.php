@@ -57,13 +57,14 @@
                     <div class="pm-image">
                         <img src="{{ asset('template/img/slider2.jpg') }}"
                              alt="Perawatan Azzahra Salon dan Spa Muslimah"
+                             style="object-position: center top;"
                              loading="lazy"
                              onerror="this.onerror=null; this.src='{{ asset('template/img/service-default.png') }}';">
 
                         <svg class="pm-sticker" viewBox="0 0 120 120" aria-hidden="true">
                             <defs><path id="pmCircle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
                             <circle cx="60" cy="60" r="58" fill="#d4ad5a"/>
-                            <text font-size="11.5" font-weight="800" letter-spacing="2.4" fill="#3a0d12">
+                            <text font-size="9.5" font-weight="800" letter-spacing="1.35" fill="#3a0d12">
                                 <textPath href="#pmCircle">PROMO SPESIAL ✦ PROMO SPESIAL ✦</textPath>
                             </text>
                         </svg>

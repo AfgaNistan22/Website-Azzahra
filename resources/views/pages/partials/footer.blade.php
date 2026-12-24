@@ -162,8 +162,8 @@
         </div>
 
         {{-- FOOTER BOTTOM --}}
-        <div class="footer-bottom">
-            <div class="footer-bottom-inner">
+        <div class="footer-bottom" style="padding-bottom: 24px;">
+            <div class="footer-bottom-inner" style="padding-right: 96px;">
                 <p>
                     &copy; {{ date('Y') }}
                     <strong>Azzahra Salon & Spa Muslimah.</strong>

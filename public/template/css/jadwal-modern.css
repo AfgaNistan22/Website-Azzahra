@@ -37,7 +37,7 @@ html { scroll-behavior: smooth; }
     transition: border-color .3s ease, box-shadow .3s ease, background .3s ease;
 }
 .jt-search-field .jt-input { padding-left: 46px; }
-select.jt-input { width: auto; min-width: 140px; padding-right: 14px; font-weight: 600; color: var(--maroon); cursor: pointer; }
+select.jt-input { width: auto; min-width: 140px; padding-right: 32px; white-space: nowrap; font-weight: 600; color: var(--maroon); cursor: pointer; }
 .jt-input:focus { outline: 0; border-color: var(--maroon-2); background: #fff; box-shadow: 0 0 0 4px rgba(124, 36, 65, .10); }
 .jt-search-btn, .jt-reset-btn {
     display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 26px; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;

@@ -657,9 +657,7 @@
             rgba(58, 8, 14, .97) 0%,
             rgba(122, 18, 24, .95) 55%,
             rgba(92, 12, 22, .97) 100%
-        ),
-        url('{{ asset('template/img/bck.png') }}')
-        center center / cover no-repeat !important;
+        ) !important;
 
     box-shadow:
         6px 0 24px rgba(0,0,0,.20);
@@ -1940,16 +1938,29 @@
    RESPONSIVE
 ========================================================= */
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
 
     #accordionSidebar {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        z-index: 1050 !important;
+        height: 100vh;
+        width: 240px !important;
+        min-width: 240px !important;
+        transform: translateX(-100%);
+        transition: transform .25s ease !important;
+    }
 
-        width:
-            240px !important;
+    #accordionSidebar.mobile-open,
+    body.sidebar-toggled #accordionSidebar.toggled {
+        transform: translateX(0);
+    }
 
-        min-width:
-            240px !important;
-
+    #accordionSidebar.toggled .menu-label,
+    #accordionSidebar.toggled .menu-arrow,
+    #accordionSidebar.toggled .sidebar-heading {
+        display: inline-block !important;
     }
 
 }
@@ -2188,6 +2199,33 @@ document.addEventListener(
             }
         );
 
+
+        /* =================================================
+           MOBILE HAMBURGER & RESIZE RECOVERY
+        ================================================= */
+
+        const mobileToggleBtn = document.getElementById('sidebarToggleTop');
+
+        if (sidebar && mobileToggleBtn) {
+            mobileToggleBtn.addEventListener('click', function (e) {
+                if (window.innerWidth < 768) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    sidebar.classList.toggle('mobile-open');
+                    document.body.classList.toggle('sidebar-toggled', sidebar.classList.contains('mobile-open'));
+                }
+            });
+        }
+
+        window.addEventListener('resize', function () {
+            if (!sidebar) return;
+
+            if (window.innerWidth >= 768) {
+                sidebar.classList.remove('mobile-open', 'toggled');
+                document.body.classList.remove('sidebar-toggled');
+                updateSidebar();
+            }
+        });
 
         /* =================================================
            INITIAL

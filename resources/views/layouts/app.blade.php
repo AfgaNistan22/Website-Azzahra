@@ -248,6 +248,19 @@
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
         }
 
+        /* Standarisasi select admin agar teks tidak terpotong & caret tetap di dalam border */
+        select.form-control,
+        select.form-select {
+            min-height: 40px;
+            height: auto;
+            line-height: 1.45;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 2rem;
+            background-position: right 0.75rem center;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             #content .container-fluid {
                 animation: none;

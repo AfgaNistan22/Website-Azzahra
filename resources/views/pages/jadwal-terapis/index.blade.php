@@ -147,7 +147,7 @@
                         @selected((int) $bulan === $nomorBulan)>
                         {{-- Carbon::create(null, bulan, 1) menghindari bug tanggal 29-31 yang
                              membuat nama bulan meloncat (misal 31 Jan + bulan 2 menjadi Maret). --}}
-                        {{ Carbon::create(null, $nomorBulan, 1)->translatedFormat('F') }}
+                        {{ Carbon::create(null, $nomorBulan, 1)->locale('id')->translatedFormat('F') }}
                     </option>
                 @endforeach
             </select>

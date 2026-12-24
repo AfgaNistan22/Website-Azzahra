@@ -325,7 +325,8 @@
                                         @if($item->foto)
                                             <img src="{{ asset('storage/foto_pegawai/'.$item->foto) }}"
                                                  alt="{{ $item->nama }}"
-                                                 class="employee-photo-elite">
+                                                 class="employee-photo-elite"
+                                                 onerror="this.onerror=null; this.src='{{ asset('template/img/undraw_profile.svg') }}';">
                                         @else
                                             <div class="employee-avatar-elite">
                                                 <i class="fas fa-user-tie"></i>

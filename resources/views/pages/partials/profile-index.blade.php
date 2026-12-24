@@ -123,7 +123,7 @@
     $user      = auth()->user();
     $pelanggan = $pelanggan ?? null;   // dikirim dari controller (boleh null)
 
-    $fotoDefault = asset('default/user.png');
+    $fotoDefault = asset('template/img/undraw_profile.svg');
 
     if ($pelanggan && $pelanggan->foto) {
         $foto = asset('storage/foto_pelanggan/' . $pelanggan->foto);

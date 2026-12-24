@@ -103,9 +103,9 @@
     <div class="card border-0 shadow-sm mb-4 filter-card">
         <div class="card-body">
             <form method="GET">
-                <div class="row align-items-end g-3">
+                <div class="row align-items-end">
                     <!-- Cari -->
-                    <div class="col-md-3">
+                    <div class="col-12 col-md-6 col-xl-3 mb-2">
                         <label class="form-label">CARI</label>
                         <input type="text"
                             name="keyword"
@@ -114,14 +114,11 @@
                             value="{{ request('keyword') }}">
                     </div>
 
-
                     <!-- Aktivitas -->
-                    <div class="col-md-2 aktivitas-filter">
-                        <label class="form-label">
-                            AKTIVITAS
-                        </label>
+                    <div class="col-12 col-sm-6 col-xl-2 mb-2">
+                        <label class="form-label">AKTIVITAS</label>
 
-                        <select name="aktivitas" class="form-select">
+                        <select name="aktivitas" class="form-control form-select">
                             <option value="">Semua</option>
                             <option value="Login" {{ request('aktivitas')=='Login'?'selected':'' }}>
                                 Login
@@ -141,9 +138,8 @@
                         </select>
                     </div>
 
-
                     <!-- Tanggal Awal -->
-                    <div class="col-md-2">
+                    <div class="col-12 col-sm-6 col-xl-2 mb-2">
                         <label class="form-label">TANGGAL AWAL</label>
                         <input type="date"
                             name="tanggal_awal"
@@ -151,9 +147,8 @@
                             value="{{ request('tanggal_awal') }}">
                     </div>
 
-
                     <!-- Tanggal Akhir -->
-                    <div class="col-md-2">
+                    <div class="col-12 col-sm-6 col-xl-2 mb-2">
                         <label class="form-label">TANGGAL AKHIR</label>
                         <input type="date"
                             name="tanggal_akhir"
@@ -161,27 +156,21 @@
                             value="{{ request('tanggal_akhir') }}">
                     </div>
 
-
                     <!-- Button -->
-                    <div class="col-md-3">
-                        <div class="d-flex gap-2">
-
-                            <button class="btn btn-danger filter-btn">
+                    <div class="col-12 col-xl-3 mb-2">
+                        <div class="d-flex flex-wrap align-items-center">
+                            <button class="btn btn-danger filter-btn mr-2 mb-1">
                                 <i class="fas fa-search"></i>
                                 Filter
                             </button>
 
                             <a href="{{ route('history.index') }}"
-                            class="btn btn-secondary reset-btn">
+                            class="btn btn-secondary reset-btn mb-1">
                                 Reset
                             </a>
-
                         </div>
                     </div>
-
-
                 </div>
-
             </form>
 
         </div>
@@ -640,18 +629,14 @@
     letter-spacing: .3px;
 }
 
-.aktivitas-filter {
-    flex: 0 0 auto;
-    width: 220px;
-}
-
 .filter-card .form-label {
     display: block;
-    margin-bottom: 10px !important;
-    font-size: 13px;
-    font-weight: 600;
+    margin-bottom: 8px !important;
+    font-size: 12px;
+    font-weight: 700;
     color: #78839a;
     line-height: 1.2;
+    white-space: nowrap;
 }
 
 

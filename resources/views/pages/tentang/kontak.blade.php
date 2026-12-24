@@ -89,9 +89,8 @@
                 </span>
 
                 <h1>
-                    Yuk, ngobrol
-                    soal <br>
-                    <em><span class="kt-rot" id="ktRot" data-words='@json($kataGanti)'>{{ $kataGanti[0] }}</span>.</em> 
+                    Yuk, terhubung <br>
+                    <em>dengan kami.</em>
                 </h1>
 
                 <p>

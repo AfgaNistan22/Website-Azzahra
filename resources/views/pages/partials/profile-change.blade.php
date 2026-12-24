@@ -90,7 +90,7 @@
 @php
     $user = auth()->user();
 
-    $fotoDefault = asset('default/user.png');
+    $fotoDefault = asset('template/img/undraw_profile.svg');
     $foto = $user->photo
         ? (\Illuminate\Support\Str::startsWith($user->photo, ['http://', 'https://'])
             ? $user->photo

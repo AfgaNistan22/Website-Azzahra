@@ -43,7 +43,8 @@
                             <div class="photo-upload-wrapper">
                                 <img 
                                     id="previewImage"
-                                    src="{{ auth()->user()->photo ? asset('storage/' . auth()->user()->photo) : asset('default/user.png') }}"
+                                    src="{{ auth()->user()->photo ? asset('storage/' . auth()->user()->photo) : asset('template/img/undraw_profile.svg') }}"
+                                    onerror="this.onerror=null; this.src='{{ asset('template/img/undraw_profile.svg') }}';"
                                     class="photo-preview"
                                 >
                                 <label for="photoInput" class="photo-overlay">

@@ -41,7 +41,7 @@
                                 <span>segar</span>
                                 <span>rileks</span>
                                 <span>percaya diri</span>
-                                <span>cantik</span>
+                                <span>menawan</span>
                             </span>
                         </span>
                     </span>

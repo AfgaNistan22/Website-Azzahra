@@ -17,7 +17,10 @@ class HalamanPublikController extends Controller
         $modelPromo = Promo::class;
 
         if (class_exists($modelPromo) && Schema::hasTable((new $modelPromo)->getTable())) {
-            $promo = $modelPromo::query()->latest()->get();
+            $promo = $modelPromo::query()
+                ->where('status', 'Aktif')
+                ->latest()
+                ->get();
         }
 
         return view('pages.promo.index2', compact('promo'));
