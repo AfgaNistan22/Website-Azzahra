@@ -175,10 +175,10 @@
         </form>
 
         {{-- KALENDER BULANAN --}}
-        <section class="jt-calendar bkl-reveal" aria-label="Kalender reservasi {{ $awalBulan->translatedFormat('F Y') }}">
+        <section class="jt-calendar bkl-reveal" aria-label="Kalender reservasi {{ $awalBulan->copy()->locale('id')->translatedFormat('F Y') }}">
             <div class="jt-calendar-head">
                 <div>
-                    <h2>{{ $awalBulan->translatedFormat('F Y') }}</h2>
+                    <h2>{{ $awalBulan->copy()->locale('id')->translatedFormat('F Y') }}</h2>
                     <p>
                         <span>{{ $totalJadwal }} reservasi pada bulan ini</span>
 
@@ -251,7 +251,7 @@
                                     <a class="jt-day-link"
                                        @if ($isToday) aria-current="date" @endif
                                        @if ($isPenuh) title="Jadwal pada tanggal ini sudah penuh" @endif
-                                       aria-label="{{ $nomorHari }} {{ $awalBulan->translatedFormat('F') }}, {{ $reservasiHari->count() }} reservasi"
+                                       aria-label="{{ $nomorHari }} {{ $awalBulan->copy()->locale('id')->translatedFormat('F') }}, {{ $reservasiHari->count() }} reservasi"
                                        href="{{ route('jadwal-terapis.index', [
                                            'bulan'   => $bulan,
                                            'tahun'   => $tahun,

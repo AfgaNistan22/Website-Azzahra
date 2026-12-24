@@ -250,15 +250,16 @@
 
         /* Standarisasi select admin agar teks tidak terpotong & caret tetap di dalam border */
         select.form-control,
-        select.form-select {
+        select.form-select,
+        select.form-control-elite {
             min-height: 40px;
             height: auto;
-            line-height: 1.45;
+            line-height: 1.4;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            padding-right: 2rem;
-            background-position: right 0.75rem center;
+            padding-right: 1.75rem;
+            min-width: 0;
         }
 
         @media (prefers-reduced-motion: reduce) {

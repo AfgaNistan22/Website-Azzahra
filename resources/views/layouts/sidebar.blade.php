@@ -2220,11 +2220,16 @@ document.addEventListener(
         window.addEventListener('resize', function () {
             if (!sidebar) return;
 
-            if (window.innerWidth >= 768) {
-                sidebar.classList.remove('mobile-open', 'toggled');
-                document.body.classList.remove('sidebar-toggled');
-                updateSidebar();
-            }
+            setTimeout(function () {
+                if (window.innerWidth >= 768) {
+                    sidebar.classList.remove('mobile-open', 'toggled');
+                    document.body.classList.remove('sidebar-toggled');
+                    updateSidebar();
+                } else if (!sidebar.classList.contains('mobile-open')) {
+                    sidebar.classList.remove('toggled');
+                    document.body.classList.remove('sidebar-toggled');
+                }
+            }, 0);
         });
 
         /* =================================================
