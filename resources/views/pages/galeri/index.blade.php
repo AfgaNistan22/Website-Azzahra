@@ -21,20 +21,21 @@
             --gz-pop: cubic-bezier(.34, 1.56, .64, 1);
         }
 
-        /* ---------- pita teks berjalan ---------- */
+        /* ---------- pita teks berjalan (elegan & lurus) ---------- */
         .gz-ticker {
             overflow: hidden;
-            margin: 4px 0 22px;
-            padding: 11px 0;
-            background: var(--gz-red);
+            margin: 4px 0 24px;
+            padding: 10px 0;
+            background: linear-gradient(90deg, #64172D 0%, #8A1B2E 50%, #64172D 100%);
             color: #fff;
-            border-block: 2px solid var(--gz-ink);
-            transform: rotate(-1deg);
+            border-radius: 12px;
+            border: 1px solid rgba(169, 139, 79, 0.35);
             font-family: 'DM Sans', system-ui, sans-serif;
-            font-weight: 800;
-            font-size: .95rem;
-            letter-spacing: .02em;
+            font-weight: 600;
+            font-size: .88rem;
+            letter-spacing: .04em;
             white-space: nowrap;
+            box-shadow: 0 8px 20px -10px rgba(100, 23, 45, 0.45);
         }
         .gz-ticker-row {
             display: flex;
@@ -53,19 +54,19 @@
         @keyframes gz-marquee { to { transform: translateX(-50%); } }
         @keyframes gz-spin    { to { transform: rotate(360deg); } }
 
-        /* ---------- chip filter ---------- */
+        /* ---------- chip filter (modern & rapi) ---------- */
         .gl-filter .gl-chip {
-            border: 2px solid var(--gz-ink);
+            border: 1.5px solid #e6d5da;
             background: #fff;
-            color: var(--gz-ink);
+            color: #4a2a33;
             border-radius: 999px;
-            font-weight: 700;
-            box-shadow: 3px 3px 0 var(--gz-ink);
-            transition: transform .3s var(--gz-pop), box-shadow .2s ease, background .2s ease, color .2s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 10px -4px rgba(100, 23, 45, 0.08);
+            transition: all .25s ease;
         }
-        .gl-filter .gl-chip:hover { transform: translate(-1px, -2px) rotate(-2deg); box-shadow: 5px 5px 0 var(--gz-ink); }
-        .gl-filter .gl-chip:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--gz-ink); }
-        .gl-filter .gl-chip.is-active { background: var(--gz-red); color: #fff; transform: rotate(-1.5deg); }
+        .gl-filter .gl-chip:hover { transform: translateY(-2px); border-color: #8A1B2E; color: #64172D; box-shadow: 0 8px 16px -6px rgba(100, 23, 45, 0.16); }
+        .gl-filter .gl-chip:active { transform: translateY(0); }
+        .gl-filter .gl-chip.is-active { background: linear-gradient(135deg, #8A2442, #64172D); color: #fff; border-color: transparent; box-shadow: 0 10px 20px -8px rgba(100, 23, 45, 0.55); }
         .gl-filter .gl-chip:focus-visible { outline: 3px solid var(--gz-gold); outline-offset: 3px; }
 
         /* ---------- slider ---------- */
@@ -85,7 +86,7 @@
         }
         .gl-track::-webkit-scrollbar { display: none; }
 
-        /* kartu polaroid */
+        /* kartu galeri luxury */
         .gl-slider .gl-track .gl-shot.gz-card {
             flex: 0 0 calc((100% - 52px) / 3);
             scroll-snap-align: start;
@@ -97,23 +98,52 @@
             margin: 0;
             overflow: visible;
             background: #fff;
-            border: 2px solid var(--gz-ink);
-            border-radius: 16px;
-            box-shadow: 6px 6px 0 var(--c, var(--gz-red));
+            border: 1px solid #eedce1;
+            border-radius: 18px;
+            box-shadow: 0 14px 32px -14px rgba(100, 23, 45, 0.22);
             text-align: left;
             cursor: zoom-in;
-            transform: rotate(var(--r, 0deg));
-            transition: transform .45s var(--gz-pop), box-shadow .3s ease;
+            transform: none;
+            transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, border-color .3s ease;
         }
         .gl-slider .gl-track .gl-shot.gz-card[hidden] { display: none !important; }
 
         .gl-slider .gl-track .gl-shot.gz-card:hover,
         .gl-slider .gl-track .gl-shot.gz-card:focus-visible {
-            transform: rotate(0deg) translateY(-12px) scale(1.03);
-            box-shadow: 10px 14px 0 var(--c, var(--gz-red));
+            transform: translateY(-8px);
+            border-color: rgba(169, 139, 79, 0.55);
+            box-shadow: 0 22px 44px -16px rgba(100, 23, 45, 0.32);
             z-index: 2;
         }
-        .gl-slider .gl-track .gl-shot.gz-card:active { transform: rotate(0deg) scale(.98); }
+        .gl-slider .gl-track .gl-shot.gz-card:active { transform: scale(.99); }
+
+        /* ---------- Animasi Elegan Galeri ---------- */
+        @keyframes glCardFadeIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .gl-track .gl-shot.gz-card {
+            animation: glCardFadeIn .65s cubic-bezier(.2,.8,.2,1) both;
+        }
+        .gl-track .gl-shot.gz-card:nth-child(2) { animation-delay: .08s; }
+        .gl-track .gl-shot.gz-card:nth-child(3) { animation-delay: .16s; }
+        .gl-track .gl-shot.gz-card:nth-child(4) { animation-delay: .24s; }
+        .gz-frame {
+            overflow: hidden;
+            border-radius: 12px;
+        }
+        .gz-frame img {
+            transition: transform .65s cubic-bezier(.2,.8,.2,1), filter .4s ease;
+        }
+        .gl-slider .gl-track .gl-shot.gz-card:hover .gz-frame img {
+            transform: scale(1.07);
+            filter: contrast(1.03);
+        }
+        @media (min-width: 1200px) {
+            .bkl-page .bkl-wrap {
+                max-width: 92% !important;
+            }
+        }
         .gl-slider .gl-track .gl-shot.gz-card:focus-visible { outline: 3px solid var(--gz-gold); outline-offset: 4px; }
 
         .gz-frame {
@@ -318,7 +348,7 @@
     $warna  = ['#e01c1d', '#d9ac4f', '#7c1013'];
 
     // teks untuk pita berjalan
-    $kataPita = ['glow up', 'self care', 'spa day', 'me time', 'fresh look', 'treat yourself'];
+    $kataPita = ['Ruang Privat Muslimah', 'Terapis Profesional', 'Kebersihan Terjaga', 'Produk Halal & Aman', 'Pelayanan Terbaik', 'Nyaman & Tenang'];
 @endphp
 
 <main class="bkl-page">
@@ -344,8 +374,8 @@
                 </h1>
 
                 <p>
-                    Intip suasana salon, ruang perawatan, dan hasil glow up
-                    pelanggan Azzahra Salon &amp; Spa.
+                    Jelajahi suasana ruang perawatan yang nyaman, privat,
+                    dan elegan di seluruh cabang Azzahra Salon &amp; Spa Muslimah.
                 </p>
 
                 <a href="{{ route('booking.create') }}" class="bkl-btn bkl-btn-light">
@@ -387,8 +417,8 @@
             <div class="gl-head bkl-reveal">
                 <div>
                     <span class="bkl-kicker">OUR GALLERY</span>
-                    <h2 class="gl-title">Glow up check ✦</h2>
-                    <p class="gl-sub">Geser terus, tap foto buat lihat lebih jelas.</p>
+                    <h2 class="gl-title">Dokumentasi &amp; Suasana Salon</h2>
+                    <p class="gl-sub">Pilih cabang di bawah atau klik foto untuk melihat tampilan lebih detail.</p>
                 </div>
 
                 <span class="gl-total"><i class="fas fa-layer-group"></i> <span id="glJumlah">{{ $fotoGaleri->count() }}</span> Foto</span>
@@ -485,8 +515,8 @@
             {{-- ===================== PENUTUP ===================== --}}
             <section class="gl-band bkl-reveal">
                 <div>
-                    <h2>Udah kepo? Saatnya glow up.</h2>
-                    <p>Pilih perawatan favoritmu, lalu booking jadwalnya bareng Azzahra.</p>
+                    <h2>Siap Merasakan Kenyamanan Perawatan Terbaik?</h2>
+                    <p>Pilih layanan perawatan favorit Anda dan atur jadwal kunjungan bersama terapis profesional kami.</p>
                 </div>
 
                 <a href="{{ route('booking.create') }}" class="bkl-btn bkl-btn-light">
