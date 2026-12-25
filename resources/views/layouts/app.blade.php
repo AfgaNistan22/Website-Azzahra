@@ -768,6 +768,7 @@
 
 @stack('scripts')
 
+@include('pages.partials.translate-widget')
 
 </body>
 

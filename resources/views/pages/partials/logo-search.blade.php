@@ -12,7 +12,7 @@
                 >
 
                 <div class="brand-text">
-                    <span class="brand-name">Azzahra Salon &amp; Spa</span>
+                    <span class="brand-name notranslate">Azzahra Salon &amp; Spa</span>
                     <p>Always Syar'i in Beauty 🌸</p>
                 </div>
             </a>
